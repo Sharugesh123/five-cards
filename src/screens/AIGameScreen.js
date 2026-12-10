@@ -225,7 +225,7 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty
     <div className="classic-game" style={{minHeight:"100vh",background:T.bg,fontFamily:T.font,display:"flex",flexDirection:"column"}}>
       <style>{BASE_CSS}</style>
       {/* Header */}
-      <div style={{background:T.surface,backdropFilter:"blur(16px)",borderBottom:"1px solid rgba(0,0,0,.07)",padding:"10px 16px",display:"flex",justifyContent:"space-between",alignItems:"center",position:"sticky",top:0,zIndex:10}}>
+      <div className="game-header" style={{background:T.surface,backdropFilter:"blur(16px)",borderBottom:"1px solid rgba(0,0,0,.07)",padding:"10px 16px",display:"flex",justifyContent:"space-between",alignItems:"center",position:"sticky",top:0,zIndex:10}}>
         <div style={{display:"flex",alignItems:"center",gap:8}}>
           <span style={{fontWeight:900,fontSize:16,letterSpacing:-.3}}>5 CARDS</span>
           <span style={{fontSize:11,color:T.muted,background:"rgba(0,0,0,.06)",borderRadius:20,padding:"2px 8px"}}>Round {round} · 🤖</span>
@@ -239,11 +239,11 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty
         </div>
       </div>
       {/* Score bar */}
-      <div style={{padding:"8px 12px",display:"flex",gap:6,overflowX:"auto"}}>
+      <div className="game-scores" style={{padding:"8px 12px",display:"flex",gap:6,overflowX:"auto"}}>
         {allPlayers.map(n=><ScoreChip key={n} name={n} score={scores[n]||0} limit={scoreLimit} isActive={active[turnIdx]===n} isElim={eliminated.includes(n)} isYou={n===YOU}/>)}
       </div>
       {/* ── Opponents row — horizontal across top ── */}
-      <div style={{display:"flex",gap:8,justifyContent:"center",padding:"4px 12px 0",flexWrap:"wrap"}}>
+      <div className="game-opponents" style={{display:"flex",gap:8,justifyContent:"center",padding:"4px 12px 0",flexWrap:"wrap"}}>
         {active.filter(n=>n!==YOU).map(name=>{
           const h=hands[name]||[],isCur=currentPlayer===name;
           return(
@@ -260,7 +260,7 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty
       </div>
 
       {/* ── Table: Wild + Stock + Discard — centred ── */}
-      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:8,padding:"10px 12px"}}>
+      <div className="game-table" style={{display:"flex",flexDirection:"column",alignItems:"center",gap:8,padding:"10px 12px"}}>
         {wildCard&&(
           <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(245,158,11,.1)",border:"1px solid rgba(245,158,11,.3)",borderRadius:20,padding:"4px 14px"}}>
             <span style={{fontSize:14}}>🌟</span>
@@ -299,7 +299,7 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty
       </div>
 
       {/* ── My hand — pinned at bottom, no overflow ── */}
-      <div style={{position:"relative",background:T.surface,backdropFilter:"blur(16px)",borderTop:"1px solid rgba(0,0,0,.07)",padding:"10px 14px 14px",marginTop:"auto"}}>
+      <div className="game-hand" style={{position:"relative",background:T.surface,backdropFilter:"blur(16px)",borderTop:"1px solid rgba(0,0,0,.07)",padding:"10px 14px 14px",marginTop:"auto"}}>
         {myChatMsg&&(
           <div style={{position:"absolute",bottom:"100%",right:12,marginBottom:6,zIndex:20}}>
             <ChatBubble msg={myChatMsg.text} isMe={true} dying={myChatMsg.dying}/>

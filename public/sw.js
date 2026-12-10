@@ -1,4 +1,4 @@
-const CACHE = "five-cards-v1";
+const CACHE = "five-cards-v21";
 const ASSETS = ["/", "/static/js/main.chunk.js", "/static/css/main.chunk.css"];
 
 self.addEventListener("install", e => {

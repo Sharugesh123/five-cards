@@ -251,7 +251,7 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
         </div>
       )}
       {/* Header */}
-      <div style={{background:T.surface,backdropFilter:"blur(16px)",borderBottom:"1px solid rgba(0,0,0,.07)",padding:"10px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",position:"sticky",top:0,zIndex:10}}>
+      <div className="game-header" style={{background:T.surface,backdropFilter:"blur(16px)",borderBottom:"1px solid rgba(0,0,0,.07)",padding:"10px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",position:"sticky",top:0,zIndex:10}}>
         <div style={{display:"flex",alignItems:"center",gap:8}}>
           <span style={{fontWeight:900,fontSize:15,letterSpacing:-.3}}>5 CARDS</span>
           <span style={{fontSize:10,color:T.muted,background:"rgba(0,0,0,.06)",borderRadius:20,padding:"2px 7px"}}>R{round} · 🌐</span>
@@ -265,11 +265,11 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
         </div>
       </div>
       {/* Score bar */}
-      <div style={{padding:"6px 10px",display:"flex",gap:5,overflowX:"auto"}}>
+      <div className="game-scores" style={{padding:"6px 10px",display:"flex",gap:5,overflowX:"auto"}}>
         {activePlayers.map(n=><ScoreChip key={n} name={n} score={scores?.[n]||0} limit={sl} isActive={currentPlayer===n} isElim={(eliminated||[]).includes(n)} isYou={n===myName}/>)}
       </div>
       {/* Opponents */}
-      <div style={{display:"flex",gap:8,justifyContent:"center",padding:"6px 10px",flexWrap:"wrap"}}>
+      <div className="game-opponents" style={{display:"flex",gap:8,justifyContent:"center",padding:"6px 10px",flexWrap:"wrap"}}>
         {opponents.map(name=>{
           const h=hands?.[name]||[],isCur=currentPlayer===name,bubble=chatMsgs[name];
           return(
@@ -286,7 +286,7 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
         })}
       </div>
       {/* Table — wild peeks from bottom */}
-      <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:10,padding:"4px 12px",position:"relative",minHeight:200}}>
+      <div className="game-table" style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:10,padding:"4px 12px",position:"relative",minHeight:200}}>
         {wildCard&&(
           <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(245,158,11,.1)",border:"1px solid rgba(245,158,11,.3)",borderRadius:20,padding:"4px 14px"}}>
             <span style={{fontSize:14}}>🌟</span>
@@ -318,7 +318,7 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
         <div style={{fontSize:12,color:isMyTurn?T.accent:T.muted,fontWeight:isMyTurn?600:400,textAlign:"center",fontStyle:isMyTurn?"normal":"italic"}}>{isMyTurn?msg:`⏳ ${currentPlayer}'s turn...`}</div>
       </div>
       {/* My hand */}
-      <div style={{position:"relative",background:T.surface,backdropFilter:"blur(16px)",borderTop:"1px solid rgba(0,0,0,.07)",padding:"10px 12px 16px"}}>
+      <div className="game-hand" style={{position:"relative",background:T.surface,backdropFilter:"blur(16px)",borderTop:"1px solid rgba(0,0,0,.07)",padding:"10px 12px 16px"}}>
         {chatMsgs[myName]&&(
           <div style={{position:"absolute",bottom:"100%",right:12,marginBottom:6,zIndex:20}}>
             <ChatBubble msg={chatMsgs[myName].text} isMe={true} dying={chatMsgs[myName].dying}/>
