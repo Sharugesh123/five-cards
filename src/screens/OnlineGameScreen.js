@@ -6,6 +6,7 @@ import { SFX } from "../audio/sfx";
 import { T, BASE_CSS } from "../theme";
 import { makeDeck, shuffle, handTotal } from "../game/deck";
 import { MuteBtn, Btn, ScoreChip, TimerRing, Card, FanCards } from "../components/ui";
+import { VoicePanel } from "../components/VoicePanel";
 import { ChatBubble, ChatSidePanel } from "../components/chat";
 import { RulesModal, HistoryModal } from "../components/modals";
 import { EliminatedBanner, GameOverBanner } from "../components/banners";
@@ -96,7 +97,8 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
       const cp=g.activePlayers?.[g.turnIdx];
       const tk=`${g.round||1}_${g.turnIdx}`;
       // Detect our turn — no gate, start immediately
-      if(cp===myName&&prevTurnRef.current!==tk){
+      if(cp!==myName||g.roundResult||g.gameWinner){prevTurnRef.current=null;clearInterval(timerRef.current);}
+      if(cp===myName&&!g.roundResult&&!g.gameWinner&&prevTurnRef.current!==tk){
         prevTurnRef.current=tk;
         setDrawFrom(null);setDropIdxs([]);
         setMsg("Your turn! Pick source · drop · SWAP");
@@ -130,7 +132,7 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
       <style>{BASE_CSS}</style>
       <div style={{textAlign:"center"}}>
         <div style={{fontSize:40,marginBottom:12,animation:"pulse 1.5s infinite"}}>🃏</div>
-        <div style={{fontWeight:700,color:T.muted}}>Loading game...</div>
+        <div style={{fontWeight:700,color:T.muted}}>Connecting to room…</div><button onClick={onQuit}>Return home</button>
       </div>
     </div>
   );
@@ -227,7 +229,7 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
   const opponents=activePlayers.filter(n=>n!==myName);
 
   return(
-    <div style={{minHeight:"100vh",maxWidth:480,margin:"0 auto",background:T.bg,fontFamily:T.font,display:"flex",flexDirection:"column",position:"relative"}}>
+    <div className="classic-game" style={{minHeight:"100vh",maxWidth:1100,margin:"0 auto",background:T.bg,fontFamily:T.font,display:"flex",flexDirection:"column",position:"relative"}}>
       <style>{BASE_CSS}</style>
       {/* ── YOUR TURN flash — non-blocking, auto-dismisses ── */}
       {isMyTurn&&timeLeft===20&&(
@@ -329,13 +331,14 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
           </div>
           {isMyTurn?<div style={{display:"flex",gap:7}}><Btn small variant="green" onClick={doSwap} disabled={!readySwap}>⇄ SWAP</Btn><Btn small variant="danger" onClick={doShow}>📢 SHOW</Btn></div>:<span style={{fontSize:11,color:T.muted,fontStyle:"italic"}}>Waiting...</span>}
         </div>
-        <div style={{display:"flex",gap:7,justifyContent:"center",flexWrap:"nowrap",overflowX:"auto",paddingBottom:2}}>
+        <div style={{display:"flex",gap:7,justifyContent:"safe center",flexWrap:"nowrap",overflowX:"auto",paddingTop:22,paddingBottom:8}}>
           {myHand.map((card,idx)=><Card key={card.id} card={card} selected={dropIdxs.includes(idx)} onClick={isMyTurn?()=>toggleDrop(idx):undefined} badge={dropIdxs.includes(idx)?"Drop":null}/>)}
         </div>
       </div>
       {showRules&&<RulesModal onClose={()=>setShowRules(false)} limit={sl} penalty={penalty||50}/>}
       {showHistory&&<HistoryModal onClose={()=>setShowHistory(false)} history={gs.history||[]} allPlayers={allPlayers} scores={scores} scoreLimit={sl}/>}
       {/* Carrom Pool chat — FloatingFAB + tray */}
+      <VoicePanel roomCode={roomCode} myName={myName}/>
       <ChatSidePanel
         open={chatOpen}
         onToggle={()=>setChatOpen(p=>!p)}

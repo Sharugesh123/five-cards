@@ -14,7 +14,7 @@ export function Styles(){
 // ── Shared UI components ──────────────────────────────────────────────────────
 // ── Mute Button ───────────────────────────────────────────────────────────────
 export function MuteBtn(){
-  const [muted,setMuted]=useState(false);
+  const [muted,setMuted]=useState(SFX.isMuted());
   return(
     <button onClick={()=>{const m=!muted;setMuted(m);SFX.setMuted(m);if(!m)SFX.startMusic();}}
       style={{background:"rgba(0,0,0,.06)",border:"none",borderRadius:9,
@@ -37,7 +37,7 @@ export function Btn({children,onClick,variant="primary",disabled,small,style={}}
   const base={border:"none",borderRadius:9,cursor:disabled?"not-allowed":"pointer",fontFamily:T.font,fontWeight:700,transition:"all .15s",userSelect:"none",opacity:disabled?.45:1,...style};
   const sz=small?{fontSize:12,padding:"7px 14px"}:{fontSize:14,padding:"11px 22px"};
   const v={primary:{background:T.accent,color:"#fff",boxShadow:"0 2px 8px rgba(37,99,235,.3)"},danger:{background:T.red,color:"#fff",boxShadow:"0 2px 8px rgba(239,68,68,.3)"},ghost:{background:"rgba(0,0,0,.06)",color:T.ink,boxShadow:"none"},outline:{background:"transparent",color:T.ink,border:"1.5px solid rgba(0,0,0,.12)",boxShadow:"none"},green:{background:T.green,color:"#fff",boxShadow:"0 2px 8px rgba(16,185,129,.3)"},gold:{background:T.gold,color:"#fff",boxShadow:"0 2px 8px rgba(245,158,11,.3)"}};
-  return <button onClick={disabled?undefined:onClick} style={{...base,...sz,...v[variant]}}>{children}</button>;
+  return <button disabled={disabled} onClick={disabled?undefined:onClick} style={{...base,...sz,...v[variant]}}>{children}</button>;
 }
 
 
@@ -83,9 +83,9 @@ export const Card=memo(({card,faceDown,selected,glowGreen,small,onClick,badge})=
   const bd=faceDown?"1.5px solid rgba(255,255,255,.12)":"1.5px solid rgba(255,255,255,.95)";
   const bf=faceDown?"none":"blur(12px)";
   return(
-    <div style={{position:"relative",display:"inline-block",flexShrink:0}}>
+    <div className="card-shell" style={{position:"relative",display:"inline-block",flexShrink:0}}>
       {badge&&<div style={{position:"absolute",top:-18,left:"50%",transform:"translateX(-50%)",background:selected?T.gold:T.green,color:"#fff",fontSize:8,fontWeight:700,borderRadius:4,padding:"2px 7px",whiteSpace:"nowrap",zIndex:5,letterSpacing:.5}}>{badge}</div>}
-      <div onClick={onClick} style={{width:W,height:H,borderRadius:10,background:bg,backdropFilter:bf,WebkitBackdropFilter:bf,border:bd,boxShadow:shadow,transform:`translateY(${ty}px)`,transition:"transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s",cursor:onClick?"pointer":"default",userSelect:"none",display:"flex",flexDirection:"column",justifyContent:"space-between",padding:small?"3px 4px":"5px 6px",overflow:"hidden",position:"relative"}}>
+      <div className={"classic-card "+(faceDown?"card-back":"card-front")} role={onClick?"button":undefined} tabIndex={onClick?0:undefined} aria-label={faceDown?"Face down card":`${card.rank} ${card.suit}`} aria-pressed={onClick?!!(selected||glowGreen):undefined} onKeyDown={e=>{if(onClick&&(e.key==="Enter"||e.key===" ")){e.preventDefault();onClick();}}} onClick={onClick} style={{width:W,height:H,borderRadius:10,background:bg,backdropFilter:bf,WebkitBackdropFilter:bf,border:bd,boxShadow:shadow,transform:`translateY(${ty}px)`,transition:"transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s",cursor:onClick?"pointer":"default",userSelect:"none",display:"flex",flexDirection:"column",justifyContent:"space-between",padding:small?"3px 4px":"5px 6px",overflow:"hidden",position:"relative"}}>
         {faceDown?(
           <div style={{width:"100%",height:"100%",display:"flex",alignItems:"center",justifyContent:"center"}}>
             <div style={{opacity:.25,display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:2}}>

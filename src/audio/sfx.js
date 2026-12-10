@@ -9,6 +9,8 @@ export const SFX = (() => {
   let musicGain = null;
   let musicPlaying = false;
   let muted = false;
+  let loopTimer=null;
+  let fxVolume=0.7, musicVolume=0.35;
 
   function getCtx() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -17,7 +19,8 @@ export const SFX = (() => {
   }
 
   function tone(freq, type, vol, dur, delay = 0, fadeOut = true) {
-    if (muted) return;
+    if (muted || fxVolume===0) return;
+    vol *= fxVolume;
     try {
       const c = getCtx();
       const osc = c.createOscillator();
@@ -33,7 +36,8 @@ export const SFX = (() => {
   }
 
   function noise(vol, dur, delay = 0) {
-    if (muted) return;
+    if (muted || fxVolume===0) return;
+    vol *= fxVolume;
     try {
       const c = getCtx();
       const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate);
@@ -53,7 +57,8 @@ export const SFX = (() => {
   const sounds = {
     // Card swap — crisp swish
     swap() {
-      noise(0.18, 0.08);
+      noise(0.28, 0.13);
+      noise(0.13, 0.035, 0.12);
       tone(520, "sine", 0.12, 0.12, 0.04);
       tone(320, "sine", 0.08, 0.1, 0.1);
     },
@@ -105,7 +110,7 @@ export const SFX = (() => {
     deal() {
       [0, 0.07, 0.14, 0.21, 0.28].forEach(d => {
         noise(0.1, 0.05, d);
-        tone(400 + Math.random() * 200, "sine", 0.07, 0.08, d);
+        noise(0.16, 0.025, d+0.045);
       });
     },
   };
@@ -121,7 +126,7 @@ export const SFX = (() => {
     try {
       const c = getCtx();
       musicGain = c.createGain();
-      musicGain.gain.value = 0.07;
+      musicGain.gain.value = 0.12*musicVolume;
       // Reverb-like convolver for warmth
       const conv = c.createConvolver();
       const rBuf = c.createBuffer(2, c.sampleRate * 1.5, c.sampleRate);
@@ -147,7 +152,7 @@ export const SFX = (() => {
           g.gain.linearRampToValueAtTime(0.4, t + 0.02);
           g.gain.exponentialRampToValueAtTime(0.001, t + THEME_DUR[i] * 0.85);
           osc.start(t); osc.stop(t + THEME_DUR[i]);
-          musicNodes.push(osc);
+          musicNodes.push(osc); osc.onended=()=>{musicNodes=musicNodes.filter(n=>n!==osc);};
           t += THEME_DUR[i];
         });
         // Bass pulse every beat
@@ -161,10 +166,10 @@ export const SFX = (() => {
           bg.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.35 + beat);
           bass.start(c.currentTime + 0.05 + beat);
           bass.stop(c.currentTime + 0.4 + beat);
-          musicNodes.push(bass);
+          musicNodes.push(bass); bass.onended=()=>{musicNodes=musicNodes.filter(n=>n!==bass);};
         });
         const totalDur = THEME_DUR.reduce((a, b) => a + b, 0);
-        setTimeout(() => { if (musicPlaying) scheduleLoop(); }, (totalDur - 0.3) * 1000);
+        loopTimer=setTimeout(() => { if (musicPlaying) scheduleLoop(); }, (totalDur - 0.3) * 1000);
       }
       scheduleLoop();
     } catch (_) {}
@@ -172,6 +177,7 @@ export const SFX = (() => {
 
   function stopMusic() {
     musicPlaying = false;
+    clearTimeout(loopTimer);
     try { musicNodes.forEach(n => { try { n.stop(); } catch (_) {} }); } catch (_) {}
     musicNodes = [];
   }
@@ -181,5 +187,5 @@ export const SFX = (() => {
     if (m) stopMusic();
   }
 
-  return { ...sounds, startMusic, stopMusic, setMuted, isMuted: () => muted };
+  return { ...sounds, setVolumes:(fx,music)=>{fxVolume=fx;musicVolume=music;if(musicGain)musicGain.gain.value=0.12*music;}, startMusic, stopMusic, setMuted, isMuted: () => muted };
 })();

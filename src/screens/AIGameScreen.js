@@ -12,7 +12,7 @@ import { RoundResult } from "../components/RoundResult";
 
 
 // ── AI Game Screen ────────────────────────────────────────────────────────────
-export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit}){
+export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty="normal",onResult}){
   const allPlayers=players,YOU=players[0];
   const isAI=useCallback(n=>n!==YOU,[YOU]);
 
@@ -108,14 +108,15 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit}){
       if(rrRef.current||gwRef.current)return;
       const wc=wildRef.current,p=pileRef.current,s=stockRef.current,a=activeRef.current,tidx=turnIdxRef.current;
       // Decide: SHOW if hand is very low
-      if(handTotal(hand,wc)<=10){handleClaim(currentPlayer,hand,wc);return;}
+      if(handTotal(hand,wc)<=(difficulty==="easy"?5:difficulty==="hard"?Math.max(4,12-hand.length):10)){handleClaim(currentPlayer,hand,wc);return;}
       // Pick draw source
       const topCard=p[p.length-1];
-      const useTop=topCard&&cardPts(topCard,wc)<Math.max(...hand.map(c=>cardPts(c,wc)));
+      const useTop=topCard&&cardPts(topCard,wc)<Math.max(...hand.map(c=>cardPts(c,wc)))&&(difficulty!=="easy"||Math.random()>.35);
       // Find worst group to drop
       const groups={};hand.forEach(c=>{(groups[c.rank]=groups[c.rank]||[]).push(c);});
       let bg=null,bp=-1;
       for(const g of Object.values(groups)){const gp=g.reduce((sum,c)=>sum+cardPts(c,wc),0);if(gp>bp){bp=gp;bg=g;}}
+      if(difficulty==="easy"&&Math.random()<.3)bg=Object.values(groups)[Math.floor(Math.random()*Object.keys(groups).length)];
       if(!bg)return;
       let drew,ns=[...s],np=[...p];
       if(useTop&&topCard){drew=topCard;np=p.slice(0,-1);}
@@ -214,12 +215,14 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit}){
   const pileTop=pile[pile.length-1]||null;
   const readySwap=isMyTurn&&drawFrom!==null&&dropIdxs.length>0;
 
+  const recordedResult=useRef(false);
+  useEffect(()=>{if(gameWinner&&!recordedResult.current){recordedResult.current=true;onResult?.(gameWinner===YOU);}},[gameWinner]);
   if(gameWinner)return<GameOverBanner winner={gameWinner} onPlayAgain={()=>{setGameWinner(null);onQuit();}} onQuit={onQuit}/>;
   if(roundResult)return<RoundResult round={round} roundResult={roundResult} allPlayers={allPlayers} scores={scores} scoreLimit={scoreLimit} penaltyPoints={penaltyPoints} onNext={nextRound} canNext={true} history={history}/>;
   if(newlyElim.length>0)return<EliminatedBanner name={newlyElim[0]} onClose={()=>{const nr=round+1;setNewlyElim([]);setRound(nr);deal(active.filter(n=>!eliminated.includes(n)),nr);}}/>;
 
   return(
-    <div style={{minHeight:"100vh",background:T.bg,fontFamily:T.font,display:"flex",flexDirection:"column"}}>
+    <div className="classic-game" style={{minHeight:"100vh",background:T.bg,fontFamily:T.font,display:"flex",flexDirection:"column"}}>
       <style>{BASE_CSS}</style>
       {/* Header */}
       <div style={{background:T.surface,backdropFilter:"blur(16px)",borderBottom:"1px solid rgba(0,0,0,.07)",padding:"10px 16px",display:"flex",justifyContent:"space-between",alignItems:"center",position:"sticky",top:0,zIndex:10}}>
@@ -315,7 +318,7 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit}){
             :<span style={{fontSize:11,color:T.muted,fontStyle:"italic"}}>{isAI(currentPlayer)?`${currentPlayer} thinking...`:"Wait..."}</span>
           }
         </div>
-        <div style={{display:"flex",gap:7,justifyContent:"center",flexWrap:"nowrap",overflowX:"auto",paddingBottom:2}}>
+        <div style={{display:"flex",gap:7,justifyContent:"safe center",flexWrap:"nowrap",overflowX:"auto",paddingTop:22,paddingBottom:8}}>
           {myHand.map((card,idx)=>(
             <Card key={card.id} card={card} selected={dropIdxs.includes(idx)} onClick={isMyTurn?()=>toggleDrop(idx):undefined} badge={dropIdxs.includes(idx)?"Drop":null}/>
           ))}
