@@ -100,7 +100,7 @@ export function EliminatedBanner({name,onClose}){
         {phase>=2&&(
           <div style={{
             fontSize:28,fontWeight:900,letterSpacing:-1,
-            color:"#fff",marginBottom:6,
+            color:"#fff",fontFamily:T.display,marginBottom:6,
             animation:"winnerNameSlide .4s cubic-bezier(.22,1,.36,1) both",
             textShadow:"0 2px 12px rgba(239,68,68,.4)",
           }}>{name}</div>
@@ -137,7 +137,7 @@ export function EliminatedBanner({name,onClose}){
 
 
 // ── Confetti particle ────────────────────────────────────────────────────────
-export const CONFETTI_COLORS=["#F59E0B","#EF4444","#10B981","#2563EB","#8B5CF6","#EC4899","#F97316","#06B6D4"];
+export const CONFETTI_COLORS=["#E3B44F","#FBE3A0","#4ADE9A","#F0675C","#F6EFDC","#C9902A","#8FD6B3","#E8A33C"];
 
 export const CONFETTI=Array.from({length:60},(_,i)=>({
   id:i,
@@ -198,7 +198,7 @@ export function GameOverBanner({winner,onPlayAgain,onQuit}){
   return(
     <div style={{
       position:"fixed",inset:0,zIndex:300,
-      background:"linear-gradient(145deg,#0f0c29 0%,#1a1a3e 50%,#0d1b4b 100%)",
+      background:"linear-gradient(145deg,#031610 0%,#0b4531 50%,#052017 100%)",
       display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",
       overflow:"hidden",fontFamily:T.font,
     }}>
@@ -220,10 +220,10 @@ export function GameOverBanner({winner,onPlayAgain,onQuit}){
 
       {/* Background glow rings */}
       <div style={{position:"absolute",width:400,height:400,borderRadius:"50%",
-        border:"1px solid rgba(245,158,11,.15)",
+        border:"1px solid rgba(227,180,79,.15)",
         animation:"ringPulse 2s ease-in-out infinite",pointerEvents:"none"}}/>
       <div style={{position:"absolute",width:280,height:280,borderRadius:"50%",
-        border:"1px solid rgba(245,158,11,.25)",
+        border:"1px solid rgba(227,180,79,.25)",
         animation:"ringPulse 2s .4s ease-in-out infinite",pointerEvents:"none"}}/>
 
       {/* Main card */}
@@ -259,7 +259,7 @@ export function GameOverBanner({winner,onPlayAgain,onQuit}){
         <div style={{
           fontSize:80,lineHeight:1,marginBottom:8,
           animation:phase>=1?"trophyBounce .7s cubic-bezier(.22,1,.36,1) both":"none",
-          filter:phase>=2?"drop-shadow(0 0 28px rgba(245,158,11,.8))":"none",
+          filter:phase>=2?"drop-shadow(0 0 28px rgba(227,180,79,.8))":"none",
           transition:"filter .5s",
         }}>🏆</div>
 
@@ -276,10 +276,10 @@ export function GameOverBanner({winner,onPlayAgain,onQuit}){
         {phase>=2&&(
           <div style={{
             fontSize:34,fontWeight:900,letterSpacing:-1,lineHeight:1,marginBottom:4,
-            backgroundImage:"linear-gradient(90deg,#F59E0B,#FBBF24,#F59E0B,#FCD34D,#F59E0B)",
+            backgroundImage:"linear-gradient(90deg,#C9902A,#FBE3A0,#E3B44F,#F2CC72,#C9902A)",
             backgroundSize:"200% auto",
             WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",backgroundClip:"text",
-            animation:"shimmerText 2s linear infinite, winnerNameSlide .5s .1s cubic-bezier(.22,1,.36,1) both",
+            fontFamily:T.display,animation:"shimmerText 2s linear infinite, winnerNameSlide .5s .1s cubic-bezier(.22,1,.36,1) both",
           }}>{winner}</div>
         )}
 
@@ -307,7 +307,7 @@ export function GameOverBanner({winner,onPlayAgain,onQuit}){
                     cursor:"pointer",fontFamily:T.font,whiteSpace:"nowrap",
                     transition:"background .12s",
                   }}
-                  onPointerEnter={e=>e.currentTarget.style.background="rgba(245,158,11,.3)"}
+                  onPointerEnter={e=>e.currentTarget.style.background="rgba(227,180,79,.3)"}
                   onPointerLeave={e=>e.currentTarget.style.background="rgba(255,255,255,.08)"}
                 >{m}</button>
               ))}
@@ -328,7 +328,7 @@ export function GameOverBanner({winner,onPlayAgain,onQuit}){
               />
               <button onClick={sendMsg} style={{
                 padding:"9px 14px",borderRadius:12,border:"none",
-                background:T.accent,color:"#fff",fontWeight:700,fontSize:12,
+                background:T.accent,color:"#2B1D04",fontWeight:700,fontSize:12,
                 cursor:"pointer",fontFamily:T.font,
               }}>Send</button>
             </div>
@@ -360,10 +360,10 @@ export function GameOverBanner({winner,onPlayAgain,onQuit}){
             </div>
             <button onClick={()=>{SFX.deal();onPlayAgain();}} style={{
               width:"100%",padding:"14px",borderRadius:14,border:"none",
-              background:"linear-gradient(135deg,#F59E0B,#F97316)",
-              color:"#fff",fontSize:15,fontWeight:900,cursor:"pointer",
+              background:"linear-gradient(180deg,#F2CC72,#D9A63C)",
+              color:"#2B1D04",fontSize:15,fontWeight:900,cursor:"pointer",
               fontFamily:T.font,letterSpacing:.3,
-              boxShadow:"0 8px 28px rgba(245,158,11,.55)",
+              boxShadow:"0 8px 28px rgba(227,180,79,.55)",
               animation:"btnPulse 2s ease-in-out infinite",
             }}>🎮 Play Again</button>
           </div>

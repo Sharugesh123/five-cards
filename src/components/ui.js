@@ -11,142 +11,183 @@ export function Styles(){
 }
 
 
-// ── Shared UI components ──────────────────────────────────────────────────────
-// ── Mute Button ───────────────────────────────────────────────────────────────
+// ── Mute button ───────────────────────────────────────────────────────────────
 export function MuteBtn(){
-  const [muted,setMuted]=useState(SFX.isMuted());
+  const [muted,setMuted]=useState(false);
   return(
-    <button onClick={()=>{const m=!muted;setMuted(m);SFX.setMuted(m);if(!m)SFX.startMusic();}}
-      style={{background:"rgba(0,0,0,.06)",border:"none",borderRadius:9,
-        padding:"7px 10px",cursor:"pointer",fontSize:14,
-        color:muted?"#EF4444":"#111218",fontFamily:"inherit",
-        transition:"all .15s",userSelect:"none",
-      }}
+    <button className="btn" onClick={()=>{const m=!muted;setMuted(m);SFX.setMuted(m);if(!m)SFX.startMusic();}}
+      aria-label={muted?"Unmute":"Mute"}
+      style={{background:T.surface2,border:`1px solid ${T.border}`,borderRadius:10,
+        width:34,height:34,cursor:"pointer",fontSize:15,display:"flex",alignItems:"center",justifyContent:"center",
+        color:muted?T.red:T.ink,userSelect:"none"}}
       title={muted?"Unmute":"Mute"}
     >{muted?"🔇":"🔊"}</button>
   );
 }
 
 
+// ── Panel — dark glass with a gold hairline ───────────────────────────────────
 export const Panel=memo(({children,style={}})=>(
-  <div style={{background:T.surface,backdropFilter:"blur(16px)",WebkitBackdropFilter:"blur(16px)",border:`1.5px solid ${T.border}`,borderRadius:16,boxShadow:T.shadow,...style}}>{children}</div>
+  <div style={{
+    background:`linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 40%),${T.surface}`,
+    backdropFilter:"blur(14px)",WebkitBackdropFilter:"blur(14px)",
+    border:`1px solid ${T.border}`,borderRadius:18,
+    boxShadow:`${T.shadow},inset 0 1px 0 rgba(255,255,255,.06)`,
+    ...style}}>{children}</div>
 ));
 
 
+// ── Button ────────────────────────────────────────────────────────────────────
 export function Btn({children,onClick,variant="primary",disabled,small,style={}}){
-  const base={border:"none",borderRadius:9,cursor:disabled?"not-allowed":"pointer",fontFamily:T.font,fontWeight:700,transition:"all .15s",userSelect:"none",opacity:disabled?.45:1,...style};
-  const sz=small?{fontSize:12,padding:"7px 14px"}:{fontSize:14,padding:"11px 22px"};
-  const v={primary:{background:T.accent,color:"#fff",boxShadow:"0 2px 8px rgba(37,99,235,.3)"},danger:{background:T.red,color:"#fff",boxShadow:"0 2px 8px rgba(239,68,68,.3)"},ghost:{background:"rgba(0,0,0,.06)",color:T.ink,boxShadow:"none"},outline:{background:"transparent",color:T.ink,border:"1.5px solid rgba(0,0,0,.12)",boxShadow:"none"},green:{background:T.green,color:"#fff",boxShadow:"0 2px 8px rgba(16,185,129,.3)"},gold:{background:T.gold,color:"#fff",boxShadow:"0 2px 8px rgba(245,158,11,.3)"}};
-  return <button disabled={disabled} onClick={disabled?undefined:onClick} style={{...base,...sz,...v[variant]}}>{children}</button>;
+  const base={border:"none",borderRadius:small?10:12,cursor:disabled?"not-allowed":"pointer",fontFamily:T.font,
+    fontWeight:700,letterSpacing:.2,userSelect:"none",opacity:disabled?.4:1,...style};
+  const sz=small?{fontSize:12,padding:"8px 14px"}:{fontSize:14,padding:"12px 22px"};
+  const v={
+    primary:{background:"linear-gradient(180deg,#F2CC72 0%,#D9A63C 100%)",color:T.accentInk,boxShadow:"0 4px 14px rgba(227,180,79,.35),inset 0 1px 0 rgba(255,255,255,.45)"},
+    gold:{background:"linear-gradient(180deg,#F2CC72 0%,#D9A63C 100%)",color:T.accentInk,boxShadow:"0 4px 14px rgba(227,180,79,.35),inset 0 1px 0 rgba(255,255,255,.45)"},
+    green:{background:"linear-gradient(180deg,#6BEBB0 0%,#2FBF7C 100%)",color:"#05241A",boxShadow:"0 4px 14px rgba(74,222,154,.3),inset 0 1px 0 rgba(255,255,255,.4)"},
+    danger:{background:"linear-gradient(180deg,#F58A80 0%,#D9473B 100%)",color:"#fff",boxShadow:"0 4px 14px rgba(240,103,92,.32),inset 0 1px 0 rgba(255,255,255,.3)"},
+    ghost:{background:T.surface2,color:T.ink,boxShadow:"inset 0 0 0 1px rgba(255,255,255,.08)"},
+    outline:{background:"transparent",color:T.ink,boxShadow:`inset 0 0 0 1.5px ${T.border}`},
+  };
+  return <button className="btn" disabled={disabled} onClick={disabled?undefined:onClick} style={{...base,...sz,...v[variant]}}>{children}</button>;
 }
 
 
+// ── Score chip ────────────────────────────────────────────────────────────────
 export const ScoreChip=memo(({name,score,limit,isActive,isElim,isYou})=>{
   const pct=Math.min(100,(score/limit)*100);
-  const barColor=pct>80?T.red:pct>55?T.gold:T.green;
+  const barColor=pct>80?`linear-gradient(90deg,#F0675C,#FF8F82)`:pct>55?`linear-gradient(90deg,#C9902A,#F2CC72)`:`linear-gradient(90deg,#2FBF7C,#6BEBB0)`;
   return(
-    <div style={{background:isActive?"rgba(37,99,235,.08)":isElim?"rgba(0,0,0,.03)":"rgba(255,255,255,.6)",border:isActive?`1.5px solid ${T.accent}`:"1.5px solid rgba(0,0,0,.06)",borderRadius:10,padding:"6px 10px",minWidth:68,flexShrink:0,opacity:isElim?.45:1,transition:"all .3s"}}>
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:3}}>
-        <span style={{fontSize:10,fontWeight:700,color:isActive?T.accent:T.ink,maxWidth:52,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{isElim?"💀 ":isActive?"▶ ":""}{isYou?"You":name}</span>
-        <span style={{fontSize:10,fontFamily:T.mono,fontWeight:500,color:pct>80?T.red:T.muted,marginLeft:3}}>{score}</span>
+    <div style={{
+      background:isActive?"rgba(227,180,79,.14)":"rgba(255,255,255,.05)",
+      border:`1px solid ${isActive?T.accent:"rgba(255,255,255,.08)"}`,
+      animation:isActive?"turnGlow 2s ease-in-out infinite":"none",
+      borderRadius:12,padding:"6px 10px",minWidth:72,flexShrink:0,opacity:isElim?.4:1,transition:"all .3s"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4,gap:6}}>
+        <span style={{fontSize:10,fontWeight:700,color:isActive?T.accent:T.ink,maxWidth:54,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{isElim?"💀 ":isActive?"▶ ":""}{isYou?"You":name}</span>
+        <span style={{fontSize:10,fontFamily:T.mono,fontWeight:700,color:pct>80?T.red:T.ink}}>{score}</span>
       </div>
-      <div style={{height:3,background:"rgba(0,0,0,.06)",borderRadius:2,overflow:"hidden"}}>
-        <div style={{height:"100%",width:`${pct}%`,background:barColor,borderRadius:2,transition:"width .5s"}}/>
+      <div style={{height:3,background:"rgba(255,255,255,.1)",borderRadius:2,overflow:"hidden"}}>
+        <div style={{height:"100%",width:`${pct}%`,background:barColor,borderRadius:2,transition:"width .6s cubic-bezier(.22,1,.36,1)"}}/>
       </div>
-      <div style={{fontSize:8,color:T.muted,marginTop:1,textAlign:"right"}}>/{limit}</div>
+      <div style={{fontSize:8,color:T.muted,marginTop:2,textAlign:"right",fontFamily:T.mono}}>/{limit}</div>
     </div>
   );
 });
 
 
+// ── Turn timer ────────────────────────────────────────────────────────────────
 export const TimerRing=memo(({timeLeft,total=20})=>{
-  const r=20,circ=2*Math.PI*r,pct=Math.max(0,timeLeft/total);
+  const r=18,circ=2*Math.PI*r,pct=Math.max(0,timeLeft/total);
   const color=timeLeft>15?T.green:timeLeft>7?T.gold:T.red;
   return(
-    <svg width={48} height={48} style={{transform:"rotate(-90deg)",flexShrink:0}}>
-      <circle cx={24} cy={24} r={r} fill="none" stroke="rgba(0,0,0,.07)" strokeWidth={4}/>
-      <circle cx={24} cy={24} r={r} fill="none" stroke={color} strokeWidth={4} strokeDasharray={circ} strokeDashoffset={circ*(1-pct)} style={{transition:"stroke-dashoffset 1s linear,stroke .5s"}}/>
-      <text x={24} y={24} textAnchor="middle" dominantBaseline="central" style={{fill:color,fontSize:11,fontWeight:700,fontFamily:T.mono,transform:"rotate(90deg)",transformOrigin:"24px 24px"}}>{timeLeft}</text>
+    <svg width={44} height={44} viewBox="0 0 44 44" style={{transform:"rotate(-90deg)",flexShrink:0,filter:`drop-shadow(0 0 6px ${color}66)`,animation:timeLeft<=5?"softPulse .6s infinite":"none"}}>
+      <circle cx={22} cy={22} r={r} fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.12)" strokeWidth={3.5}/>
+      <circle cx={22} cy={22} r={r} fill="none" stroke={color} strokeWidth={3.5} strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ*(1-pct)} style={{transition:"stroke-dashoffset 1s linear,stroke .5s"}}/>
+      <text x={22} y={22} textAnchor="middle" dominantBaseline="central" style={{fill:T.ink,fontSize:12,fontWeight:700,fontFamily:T.mono,transform:"rotate(90deg)",transformOrigin:"22px 22px"}}>{timeLeft}</text>
     </svg>
   );
 });
 
 
-export const Card=memo(({card,faceDown,selected,glowGreen,small,onClick,badge})=>{
+// ── Playing cards ─────────────────────────────────────────────────────────────
+const PIPS={
+  "2":[[.5,0],[.5,1]],
+  "3":[[.5,0],[.5,.5],[.5,1]],
+  "4":[[0,0],[1,0],[0,1],[1,1]],
+  "5":[[0,0],[1,0],[.5,.5],[0,1],[1,1]],
+  "6":[[0,0],[1,0],[0,.5],[1,.5],[0,1],[1,1]],
+  "7":[[0,0],[1,0],[.5,.25],[0,.5],[1,.5],[0,1],[1,1]],
+  "8":[[0,0],[1,0],[.5,.25],[0,.5],[1,.5],[.5,.75],[0,1],[1,1]],
+  "9":[[0,0],[1,0],[0,.333],[1,.333],[.5,.5],[0,.667],[1,.667],[0,1],[1,1]],
+  "10":[[0,0],[1,0],[.5,.167],[0,.333],[1,.333],[0,.667],[1,.667],[.5,.833],[0,1],[1,1]],
+};
+const FACE=new Set(["J","Q","K"]);
+
+// Card back: crimson with a gold lattice and a "5" medallion
+export const CardBack=memo(({w=64,h=92,style={}})=>{
+  const m=Math.round(w*.2);
+  return(
+    <div style={{width:w,height:h,borderRadius:Math.round(w*.15),position:"relative",overflow:"hidden",
+      background:`repeating-linear-gradient(45deg,rgba(227,180,79,.26) 0 1px,transparent 1px ${Math.max(4,Math.round(w*.1))}px),repeating-linear-gradient(-45deg,rgba(227,180,79,.26) 0 1px,transparent 1px ${Math.max(4,Math.round(w*.1))}px),linear-gradient(150deg,#9A1D35 0%,#5A0E1E 100%)`,
+      border:"1px solid rgba(0,0,0,.5)",boxShadow:"inset 0 0 0 1px rgba(255,255,255,.08)",...style}}>
+      <div style={{position:"absolute",inset:Math.max(3,Math.round(w*.07)),borderRadius:Math.round(w*.09),border:"1px solid rgba(227,180,79,.75)"}}/>
+      <div style={{position:"absolute",left:"50%",top:"50%",width:m+8,height:m+8,transform:"translate(-50%,-50%) rotate(45deg)",background:"#5A0E1E",border:"1px solid rgba(227,180,79,.9)",boxShadow:"0 0 0 2px rgba(90,14,30,.9)"}}/>
+      <div style={{position:"absolute",left:"50%",top:"50%",transform:"translate(-50%,-50%)",fontFamily:T.display,fontWeight:800,fontSize:Math.round(w*.26),color:"#F2CC72",lineHeight:1,textShadow:"0 1px 0 rgba(0,0,0,.4)"}}>5</div>
+    </div>
+  );
+});
+
+export const Card=memo(({card,faceDown,selected,glowGreen,small,onClick,badge,i=0,delay,wild,noAnim})=>{
   if(!card)return null;
   const W=small?44:64,H=small?62:92;
+  const lift=selected?-16:glowGreen?-8:0;
+  const shadow=selected?T.glow_y:glowGreen?T.glow_g:"0 8px 16px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.35)";
+  const cls=`pcard${noAnim?"":" pcard-in"}${onClick?" clickable":""}`;
+  const vars={"--lift":`${lift}px`,"--d":`${delay!=null?delay:Math.min(i,8)*0.07}s`,"--fx":"-60px","--fy":"-80px","--fr":"-14deg"};
+  const wrap=(inner)=>(
+    <div style={{position:"relative",display:"inline-block",flexShrink:0}}>
+      {badge&&<div style={{position:"absolute",top:-22,left:"50%",transform:"translateX(-50%)",background:selected?"linear-gradient(180deg,#F2CC72,#D9A63C)":"linear-gradient(180deg,#6BEBB0,#2FBF7C)",color:selected?T.accentInk:"#05241A",fontSize:9,fontWeight:800,borderRadius:20,padding:"3px 9px",whiteSpace:"nowrap",zIndex:5,letterSpacing:.6,boxShadow:"0 3px 8px rgba(0,0,0,.35)",animation:"badgePop .3s both"}}>{badge}</div>}
+      <div className={cls} onClick={onClick} style={{...vars,width:W,height:H,borderRadius:Math.round(W*.15),boxShadow:shadow,userSelect:"none"}}>{inner}</div>
+    </div>
+  );
+  if(faceDown)return wrap(<CardBack w={W} h={H} style={{boxShadow:"none"}}/>);
+
   const isRed=card.suit==="♥"||card.suit==="♦";
   const sc=isRed?T.suit_r:T.suit_b;
-  const shadow=selected?T.glow_y:glowGreen?T.glow_g:T.shadow;
-  const ty=selected?-14:glowGreen?-6:0;
-  const bg=faceDown?"linear-gradient(145deg,#1E3A8A 0%,#111827 100%)":"rgba(255,255,255,.82)";
-  const bd=faceDown?"1.5px solid rgba(255,255,255,.12)":"1.5px solid rgba(255,255,255,.95)";
-  const bf=faceDown?"none":"blur(12px)";
-  return(
-    <div className="card-shell" style={{position:"relative",display:"inline-block",flexShrink:0}}>
-      {badge&&<div style={{position:"absolute",top:-18,left:"50%",transform:"translateX(-50%)",background:selected?T.gold:T.green,color:"#fff",fontSize:8,fontWeight:700,borderRadius:4,padding:"2px 7px",whiteSpace:"nowrap",zIndex:5,letterSpacing:.5}}>{badge}</div>}
-      <div className={"classic-card "+(faceDown?"card-back":"card-front")} role={onClick?"button":undefined} tabIndex={onClick?0:undefined} aria-label={faceDown?"Face down card":`${card.rank} ${card.suit}`} aria-pressed={onClick?!!(selected||glowGreen):undefined} onKeyDown={e=>{if(onClick&&(e.key==="Enter"||e.key===" ")){e.preventDefault();onClick();}}} onClick={onClick} style={{width:W,height:H,borderRadius:10,background:bg,backdropFilter:bf,WebkitBackdropFilter:bf,border:bd,boxShadow:shadow,transform:`translateY(${ty}px)`,transition:"transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s",cursor:onClick?"pointer":"default",userSelect:"none",display:"flex",flexDirection:"column",justifyContent:"space-between",padding:small?"3px 4px":"5px 6px",overflow:"hidden",position:"relative"}}>
-        {faceDown?(
-          <div style={{width:"100%",height:"100%",display:"flex",alignItems:"center",justifyContent:"center"}}>
-            <div style={{opacity:.25,display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:2}}>
-              {["♠","♥","♦","♣","♣","♦","♥","♠"].map((s,i)=><div key={i} style={{fontSize:8,color:i%2?"#fff":"rgba(255,255,255,.5)",textAlign:"center"}}>{s}</div>)}
-            </div>
-          </div>
-        ):(
-          <>
-            <div style={{fontSize:small?10:13,fontWeight:700,color:sc,lineHeight:1.1,fontFamily:T.mono}}>{card.rank}<br/><span style={{fontSize:small?9:10}}>{card.suit}</span></div>
-            <div style={{fontSize:small?18:28,textAlign:"center",color:sc,lineHeight:1,opacity:.9}}>{card.suit}</div>
-            <div style={{fontSize:small?10:13,fontWeight:700,color:sc,lineHeight:1.1,textAlign:"right",transform:"rotate(180deg)",fontFamily:T.mono}}>{card.rank}<br/><span style={{fontSize:small?9:10}}>{card.suit}</span></div>
-          </>
-        )}
+  const rk=card.rank,rs=small?11:13,ss=small?9:10;
+  const idx=(rot)=>(
+    <div style={{position:"absolute",[rot?"right":"left"]:small?4:4,[rot?"bottom":"top"]:small?3:4,transform:rot?"rotate(180deg)":"none",textAlign:"center",lineHeight:1,color:sc,width:small?12:14}}>
+      <div style={{fontFamily:T.display,fontWeight:800,fontSize:rk==="10"?rs-2:rs,letterSpacing:rk==="10"?-1:0}}>{rk}</div>
+      <div style={{fontSize:ss,marginTop:1}}>{card.suit}</div>
+    </div>
+  );
+  let center;
+  if(small||rk==="A"){
+    center=<div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",fontSize:small?20:34,color:sc,paddingTop:small?4:0,lineHeight:1}}>{card.suit}</div>;
+  }else if(FACE.has(rk)){
+    center=(
+      <div style={{position:"absolute",left:19,right:19,top:13,bottom:13,borderRadius:3,border:`1px solid ${sc}55`,background:`linear-gradient(135deg,${sc}14,transparent 55%,${sc}0d)`,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:1}}>
+        <div style={{fontFamily:T.display,fontWeight:900,fontSize:25,color:sc,lineHeight:1}}>{rk}</div>
+        <div style={{fontSize:14,color:sc,lineHeight:1}}>{card.suit}</div>
       </div>
+    );
+  }else{
+    center=(
+      <div style={{position:"absolute",left:22,right:22,top:13,bottom:13}}>
+        {(PIPS[rk]||[]).map(([x,y],k)=>(
+          <span key={k} style={{position:"absolute",left:`${x*100}%`,top:`${y*100}%`,transform:`translate(-50%,-50%)${y>.5?" rotate(180deg)":""}`,fontSize:12,lineHeight:1,color:sc}}>{card.suit}</span>
+        ))}
+      </div>
+    );
+  }
+  return wrap(
+    <div style={{width:"100%",height:"100%",borderRadius:Math.round(W*.15),position:"relative",overflow:"hidden",
+      background:"linear-gradient(160deg,#FFFEFA 0%,#F7EFDB 100%)",border:"1px solid rgba(70,50,15,.28)",boxShadow:"inset 0 0 0 2px rgba(255,255,255,.55)"}}>
+      {idx(false)}{center}{idx(true)}
+      {wild&&!small&&<div title="Wild: worth 0" style={{position:"absolute",top:3,right:4,fontSize:10,color:"#C9902A",lineHeight:1,textShadow:"0 0 4px rgba(227,180,79,.8)"}}>★</div>}
+      <div style={{position:"absolute",inset:0,background:"linear-gradient(125deg,rgba(255,255,255,.35) 0%,transparent 38%)",pointerEvents:"none"}}/>
     </div>
   );
 });
 
 
-// ── Wild Card Peek — horizontal, 30% visible peeking from bottom ──────────────
-// Card is 64×92px. Rotated 90deg → appears 92px wide, 64px tall.
-// translateY(+45px) pushes it down so only ~30% (≈27px) is visible above the bottom edge.
-export const WildCardPeek=memo(({card})=>{
-  if(!card)return null;
-  const isRed=card.suit==="♥"||card.suit==="♦";
-  const sc=isRed?T.suit_r:T.suit_b;
-  return(
-    <div style={{position:"absolute",bottom:0,left:"50%",width:64,height:92,
-      transform:"translateX(-50%) translateY(45px) rotate(90deg)",
-      transformOrigin:"center center",
-      borderRadius:10,background:"rgba(255,255,255,.9)",
-      backdropFilter:"blur(12px)",WebkitBackdropFilter:"blur(12px)",
-      border:"1.5px solid rgba(255,255,255,.95)",
-      boxShadow:`0 0 0 2.5px ${T.gold},0 8px 28px rgba(245,158,11,.35)`,
-      display:"flex",flexDirection:"column",justifyContent:"space-between",
-      padding:"5px 6px",overflow:"hidden",pointerEvents:"none",zIndex:4}}>
-      <div style={{fontSize:13,fontWeight:700,color:sc,lineHeight:1.1,fontFamily:T.mono}}>{card.rank}<br/><span style={{fontSize:10}}>{card.suit}</span></div>
-      <div style={{fontSize:28,textAlign:"center",color:sc,lineHeight:1,opacity:.9}}>{card.suit}</div>
-      <div style={{fontSize:13,fontWeight:700,color:sc,lineHeight:1.1,textAlign:"right",transform:"rotate(180deg)",fontFamily:T.mono}}>{card.rank}<br/><span style={{fontSize:10}}>{card.suit}</span></div>
-    </div>
-  );
-});
-
-
+// ── Opponent hand: fan of card backs ──────────────────────────────────────────
 export const FanCards=memo(({count=5})=>{
-  const c=Math.max(1,count),W=42,H=60;
-  const tw=W+(c-1)*18+20;
-  const angles=Array.from({length:c},(_,i)=>c===1?0:-20+(40/(c-1))*i);
+  const c=Math.max(1,count),W=40,H=58,step=16;
+  const tw=W+(c-1)*step+8;
+  const angles=Array.from({length:c},(_,i)=>c===1?0:-18+(36/(c-1))*i);
   return(
-    <div style={{position:"relative",height:H+28,width:tw,margin:"0 auto"}}>
-      {angles.map((angle,i)=>(
-        <div key={i} style={{position:"absolute",left:i*18,bottom:0,width:W,height:H,borderRadius:7,background:"#fff",border:"1.5px solid rgba(255,255,255,.15)",boxShadow:"0 4px 12px rgba(0,0,0,.25)",transform:`rotate(${angle}deg)`,transformOrigin:"50% 100%",overflow:"hidden",zIndex:i}}>
-          <div style={{position:"absolute",inset:0,background:"#fff"}}/>
-          <div style={{position:"absolute",inset:2,display:"grid",gridTemplateColumns:"repeat(4,1fr)",gridTemplateRows:"repeat(5,1fr)",gap:1,overflow:"hidden",borderRadius:5}}>
-            {["♠","♥","♦","♣","♣","♦","♥","♠","♠","♥","♦","♣","♣","♦","♥","♠","♠","♥","♦","♣"].map((s,idx)=>(
-              <div key={idx} style={{display:"flex",alignItems:"center",justifyContent:"center",fontSize:8,color:s==="♥"||s==="♦"?"#E11D48":"#111827",opacity:.85}}>{s}</div>
-            ))}
+    <div style={{position:"relative",height:H+8,width:tw,margin:"0 auto"}}>
+      {angles.map((angle,i)=>{
+        const lift=Math.abs(angle)*0.35;
+        return(
+          <div key={i} style={{position:"absolute",left:4+i*step,bottom:lift,transform:`rotate(${angle}deg)`,transformOrigin:"50% 120%",zIndex:i,filter:"drop-shadow(0 4px 5px rgba(0,0,0,.45))"}}>
+            <CardBack w={W} h={H}/>
           </div>
-          <div style={{position:"absolute",inset:0,background:"linear-gradient(135deg,rgba(255,255,255,.18) 0%,transparent 60%)",borderRadius:7,pointerEvents:"none"}}/>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 });

@@ -1,7 +1,7 @@
 {
   "short_name": "5 Cards",
   "name": "5 Cards - Swap · Claim · Survive",
-  "description": "A fun multiplayer card game",
+  "description": "A card game of swapping, claiming and surviving. Play against AI or online with friends.",
   "icons": [
     {
       "src": "icon-192.png",
@@ -18,8 +18,8 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "orientation": "landscape",
-  "theme_color": "#173a2b",
-  "background_color": "#10251d",
+  "orientation": "portrait",
+  "theme_color": "#0B4531",
+  "background_color": "#062A1E",
   "categories": ["games", "entertainment"]
 }

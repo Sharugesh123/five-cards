@@ -77,13 +77,13 @@ export function FriendsLobby({scoreLimit,penalty,onStart,onBack}){
 
   useEffect(()=>()=>{if(unsubRef.current)unsubRef.current();},[]);
   const isHost=room&&room.host===nameRef.current.trim();
-  const inp={width:"100%",padding:"13px 14px",borderRadius:10,border:"1.5px solid rgba(0,0,0,.12)",fontSize:15,fontWeight:500,color:T.ink,outline:"none",background:"#fff",fontFamily:T.font,boxSizing:"border-box"};
+  const inp={width:"100%",padding:"13px 14px",borderRadius:10,border:`1px solid ${T.border}`,fontSize:15,fontWeight:500,color:T.ink,outline:"none",background:"rgba(0,0,0,.3)",fontFamily:T.font,boxSizing:"border-box"};
 
   if(room)return(
     <div style={{minHeight:"100vh",background:T.bg,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:T.font,padding:20}}>
       <style>{BASE_CSS}</style>
       <div style={{width:"100%",maxWidth:420}}>
-        <div style={{fontWeight:900,fontSize:24,letterSpacing:-.5,marginBottom:20,textAlign:"center"}}>Room Lobby</div>
+        <div style={{fontFamily:T.display,fontWeight:900,fontSize:30,marginBottom:20,textAlign:"center",color:T.accent}}>Room Lobby</div>
         <Panel style={{padding:"20px",textAlign:"center",marginBottom:14}}>
           <div style={{fontSize:10,fontWeight:700,color:T.muted,letterSpacing:2,textTransform:"uppercase",marginBottom:6}}>Room Code</div>
           <div style={{fontSize:48,fontWeight:900,letterSpacing:12,fontFamily:T.mono,color:T.accent,marginBottom:4}}>{myCode}</div>
@@ -92,15 +92,15 @@ export function FriendsLobby({scoreLimit,penalty,onStart,onBack}){
         <Panel style={{padding:"18px 20px",marginBottom:14}}>
           <div style={{fontSize:10,fontWeight:700,color:T.muted,letterSpacing:1,textTransform:"uppercase",marginBottom:10}}>Players ({room.players.length}/{room.maxPlayers})</div>
           {room.players.map((p,i)=>(
-            <div key={p} style={{display:"flex",alignItems:"center",gap:10,padding:"11px 12px",borderRadius:10,marginBottom:6,background:p===nameRef.current.trim()?"rgba(37,99,235,.06)":"rgba(0,0,0,.03)",border:p===nameRef.current.trim()?`1.5px solid ${T.accent}`:"1.5px solid transparent"}}>
+            <div key={p} style={{display:"flex",alignItems:"center",gap:10,padding:"11px 12px",borderRadius:10,marginBottom:6,background:p===nameRef.current.trim()?"rgba(227,180,79,.06)":"rgba(255,255,255,.03)",border:p===nameRef.current.trim()?`1.5px solid ${T.accent}`:"1.5px solid transparent"}}>
               <span style={{fontSize:18}}>{i===0?"👑":"👤"}</span>
               <span style={{fontWeight:600,fontSize:14,flex:1}}>{p}</span>
-              {p===nameRef.current.trim()&&<span style={{fontSize:10,color:T.accent,fontWeight:700,background:"rgba(37,99,235,.1)",borderRadius:4,padding:"2px 6px"}}>You</span>}
+              {p===nameRef.current.trim()&&<span style={{fontSize:10,color:T.accent,fontWeight:700,background:"rgba(227,180,79,.1)",borderRadius:4,padding:"2px 6px"}}>You</span>}
               {i===0&&p!==nameRef.current.trim()&&<span style={{fontSize:10,color:T.gold,fontWeight:700}}>Host</span>}
             </div>
           ))}
           {Array(room.maxPlayers-room.players.length).fill(0).map((_,i)=>(
-            <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"11px 12px",borderRadius:10,marginBottom:6,border:"1.5px dashed rgba(0,0,0,.08)",background:"rgba(0,0,0,.02)"}}>
+            <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"11px 12px",borderRadius:10,marginBottom:6,border:"1.5px dashed rgba(255,255,255,.08)",background:"rgba(255,255,255,.02)"}}>
               <span style={{fontSize:18,opacity:.3}}>⏳</span>
               <span style={{fontSize:13,color:T.muted}}>Waiting for player...</span>
             </div>
@@ -119,29 +119,29 @@ export function FriendsLobby({scoreLimit,penalty,onStart,onBack}){
       <style>{BASE_CSS}</style>
       <div style={{width:"100%",maxWidth:420}}>
         <button onClick={onBack} style={{background:"none",border:"none",color:T.muted,fontSize:13,cursor:"pointer",fontFamily:T.font,marginBottom:24,padding:0}}>← Back</button>
-        <div style={{fontWeight:900,fontSize:26,letterSpacing:-.5,marginBottom:2}}>Play with Friends</div>
+        <div style={{fontFamily:T.display,fontWeight:900,fontSize:32,marginBottom:2,color:T.accent}}>Play with friends</div>
         <div style={{color:T.muted,fontSize:13,marginBottom:20}}>Real online · any device 🌐</div>
         <Panel style={{padding:"16px 18px",marginBottom:14}}>
           <div style={{fontSize:10,fontWeight:700,color:T.muted,letterSpacing:1,textTransform:"uppercase",marginBottom:8}}>Your Name</div>
           <input value={myName} onChange={e=>{setMyName(e.target.value);setError("");}} placeholder="Enter your name..." style={inp} autoFocus/>
         </Panel>
-        <div style={{display:"flex",background:"rgba(0,0,0,.06)",borderRadius:12,padding:4,marginBottom:14,gap:4}}>
-          {["create","join"].map(t=><button key={t} onClick={()=>{setTab(t);setError("");}} style={{flex:1,padding:"10px",borderRadius:9,border:"none",cursor:"pointer",fontSize:13,fontWeight:700,background:tab===t?"#fff":"transparent",color:tab===t?T.ink:T.muted,boxShadow:tab===t?T.shadow:"none",transition:"all .2s",fontFamily:T.font}}>{t==="create"?"➕ Create Room":"🔑 Join Room"}</button>)}
+        <div style={{display:"flex",background:"rgba(0,0,0,.3)",borderRadius:12,padding:4,marginBottom:14,gap:4}}>
+          {["create","join"].map(t=><button key={t} onClick={()=>{setTab(t);setError("");}} style={{flex:1,padding:"10px",borderRadius:9,border:"none",cursor:"pointer",fontSize:13,fontWeight:700,background:tab===t?"linear-gradient(180deg,#F2CC72,#D9A63C)":"transparent",color:tab===t?T.accentInk:T.muted,boxShadow:tab===t?"0 2px 8px rgba(0,0,0,.3)":"none",transition:"all .2s",fontFamily:T.font}}>{t==="create"?"➕ Create Room":"🔑 Join Room"}</button>)}
         </div>
         {tab==="create"&&(
           <Panel style={{padding:"18px 20px"}}>
             <div style={{fontSize:10,fontWeight:700,color:T.muted,letterSpacing:1,textTransform:"uppercase",marginBottom:10}}>Max Players</div>
             <div style={{display:"flex",gap:8,marginBottom:18}}>
-              {[2,3,4,5,6].map(n=><button key={n} onClick={()=>setMaxP(n)} style={{flex:1,padding:"11px",borderRadius:10,border:"none",cursor:"pointer",fontSize:17,fontWeight:700,background:maxP===n?T.accent:"rgba(0,0,0,.06)",color:maxP===n?"#fff":T.ink,transition:"all .15s"}}>{n}</button>)}
+              {[2,3,4,5,6].map(n=><button key={n} onClick={()=>setMaxP(n)} style={{flex:1,padding:"11px",borderRadius:10,border:"none",cursor:"pointer",fontSize:17,fontWeight:700,background:maxP===n?"linear-gradient(180deg,#F2CC72,#D9A63C)":"rgba(255,255,255,.06)",color:maxP===n?T.accentInk:T.ink,transition:"all .15s"}}>{n}</button>)}
             </div>
-            <button onClick={createRoom} disabled={loading} style={{width:"100%",padding:"15px",borderRadius:10,border:"none",cursor:loading?"not-allowed":"pointer",background:T.accent,color:"#fff",fontSize:16,fontWeight:800,fontFamily:T.font,opacity:loading?.6:1,boxShadow:"0 4px 14px rgba(37,99,235,.4)"}}>{loading?"⏳ Creating...":"🚀 Create Room"}</button>
+            <button onClick={createRoom} disabled={loading} style={{width:"100%",padding:"15px",borderRadius:10,border:"none",cursor:loading?"not-allowed":"pointer",background:"linear-gradient(180deg,#F2CC72,#D9A63C)",color:T.accentInk,fontSize:16,fontWeight:800,fontFamily:T.font,opacity:loading?.6:1,boxShadow:"0 4px 14px rgba(227,180,79,.4)"}}>{loading?"⏳ Creating...":"🚀 Create Room"}</button>
           </Panel>
         )}
         {tab==="join"&&(
           <Panel style={{padding:"18px 20px"}}>
             <div style={{fontSize:10,fontWeight:700,color:T.muted,letterSpacing:1,textTransform:"uppercase",marginBottom:8}}>Room Code</div>
             <input value={joinCode} onChange={e=>{setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,""));setError("");}} onKeyDown={e=>e.key==="Enter"&&joinRoom()} maxLength={5} placeholder="A1B2C" style={{...inp,fontSize:28,fontWeight:900,letterSpacing:10,textAlign:"center",fontFamily:T.mono,marginBottom:14}}/>
-            <button onClick={joinRoom} disabled={loading} style={{width:"100%",padding:"15px",borderRadius:10,border:"none",cursor:loading?"not-allowed":"pointer",background:T.green,color:"#fff",fontSize:16,fontWeight:800,fontFamily:T.font,opacity:loading?.6:1,boxShadow:"0 4px 14px rgba(16,185,129,.4)"}}>{loading?"⏳ Joining...":"🔑 Join Room"}</button>
+            <button onClick={joinRoom} disabled={loading} style={{width:"100%",padding:"15px",borderRadius:10,border:"none",cursor:loading?"not-allowed":"pointer",background:"linear-gradient(180deg,#6BEBB0,#2FBF7C)",color:"#05241A",fontSize:16,fontWeight:800,fontFamily:T.font,opacity:loading?.6:1,boxShadow:"0 4px 14px rgba(16,185,129,.4)"}}>{loading?"⏳ Joining...":"🔑 Join Room"}</button>
           </Panel>
         )}
         {error&&<div style={{marginTop:12,padding:"12px 14px",borderRadius:10,background:"rgba(239,68,68,.08)",border:"1.5px solid rgba(239,68,68,.25)",color:T.red,fontSize:13,fontWeight:600,textAlign:"center"}}>⚠️ {error}</div>}

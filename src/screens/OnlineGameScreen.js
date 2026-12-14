@@ -4,9 +4,9 @@ import { dbListen, dbSet } from "../services/firebase";
 import { vibrate } from "../utils/device";
 import { SFX } from "../audio/sfx";
 import { T, BASE_CSS } from "../theme";
+import { GameShell, YourTurnFlash, GameHeader, OpponentSeat, TableCenter, HandDock } from "../components/table";
 import { makeDeck, shuffle, handTotal } from "../game/deck";
-import { MuteBtn, Btn, ScoreChip, TimerRing, Card, FanCards } from "../components/ui";
-import { VoicePanel } from "../components/VoicePanel";
+import { MuteBtn, Btn, ScoreChip, TimerRing, Card, FanCards, CardBack } from "../components/ui";
 import { ChatBubble, ChatSidePanel } from "../components/chat";
 import { RulesModal, HistoryModal } from "../components/modals";
 import { EliminatedBanner, GameOverBanner } from "../components/banners";
@@ -97,8 +97,7 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
       const cp=g.activePlayers?.[g.turnIdx];
       const tk=`${g.round||1}_${g.turnIdx}`;
       // Detect our turn — no gate, start immediately
-      if(cp!==myName||g.roundResult||g.gameWinner){prevTurnRef.current=null;clearInterval(timerRef.current);}
-      if(cp===myName&&!g.roundResult&&!g.gameWinner&&prevTurnRef.current!==tk){
+      if(cp===myName&&prevTurnRef.current!==tk){
         prevTurnRef.current=tk;
         setDrawFrom(null);setDropIdxs([]);
         setMsg("Your turn! Pick source · drop · SWAP");
@@ -124,15 +123,24 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
     return()=>{if(unsubRef.current)unsubRef.current();if(unsubChatRef.current)unsubChatRef.current();clearInterval(timerRef.current);};
   },[roomCode,myName,showChatBubble]);// eslint-disable-line
 
+  // Sound for opponents' moves: the turn just passed on from someone else (same round)
+  const oppMoveRef=useRef(null);
+  useEffect(()=>{
+    if(!gs||!gs.activePlayers)return;
+    const prev=oppMoveRef.current;
+    if(prev&&prev.round===gs.round&&prev.idx!==gs.turnIdx&&prev.who!==myName&&!gs.roundResult)SFX.swap();
+    oppMoveRef.current={idx:gs.turnIdx,who:gs.activePlayers[gs.turnIdx],round:gs.round};
+  },[gs?.turnIdx,gs?.round]);// eslint-disable-line
+
   // Start background music when screen mounts
   useEffect(()=>{SFX.startMusic();return()=>SFX.stopMusic();},[]);// eslint-disable-line
 
   if(!gs)return(
-    <div style={{minHeight:"100vh",background:T.bg,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:T.font}}>
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:T.font,color:T.ink}}>
       <style>{BASE_CSS}</style>
       <div style={{textAlign:"center"}}>
-        <div style={{fontSize:40,marginBottom:12,animation:"pulse 1.5s infinite"}}>🃏</div>
-        <div style={{fontWeight:700,color:T.muted}}>Connecting to room…</div><button onClick={onQuit}>Return home</button>
+        <div style={{animation:"floatY 1.6s ease-in-out infinite",display:"inline-block",filter:"drop-shadow(0 12px 12px rgba(0,0,0,.45))"}}><CardBack/></div>
+        <div style={{fontFamily:T.display,fontWeight:700,fontSize:18,marginTop:16,color:T.accent}}>Dealing the cards…</div>
       </div>
     </div>
   );
@@ -229,116 +237,32 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
   const opponents=activePlayers.filter(n=>n!==myName);
 
   return(
-    <div className="classic-game" style={{minHeight:"100vh",maxWidth:1100,margin:"0 auto",background:T.bg,fontFamily:T.font,display:"flex",flexDirection:"column",position:"relative"}}>
-      <style>{BASE_CSS}</style>
-      {/* ── YOUR TURN flash — non-blocking, auto-dismisses ── */}
-      {isMyTurn&&timeLeft===20&&(
-        <div style={{
-          position:"fixed",top:"50%",left:"50%",
-          transform:"translate(-50%,-50%)",
-          zIndex:50,pointerEvents:"none",
-          animation:"turnFlash .9s cubic-bezier(.22,1,.36,1) both",
-          textAlign:"center",
-        }}>
-          <div style={{
-            background:"linear-gradient(135deg,#2563EB,#1d4ed8)",
-            borderRadius:20,padding:"14px 32px",
-            boxShadow:"0 12px 48px rgba(37,99,235,.6),0 0 0 1px rgba(255,255,255,.15)",
-          }}>
-            <div style={{fontSize:11,color:"rgba(255,255,255,.7)",letterSpacing:3,textTransform:"uppercase",marginBottom:3}}>Your Turn</div>
-            <div style={{fontSize:22,fontWeight:900,color:"#fff",letterSpacing:-.5}}>▶ Play Now!</div>
-          </div>
-        </div>
-      )}
-      {/* Header */}
-      <div className="game-header" style={{background:T.surface,backdropFilter:"blur(16px)",borderBottom:"1px solid rgba(0,0,0,.07)",padding:"10px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",position:"sticky",top:0,zIndex:10}}>
-        <div style={{display:"flex",alignItems:"center",gap:8}}>
-          <span style={{fontWeight:900,fontSize:15,letterSpacing:-.3}}>5 CARDS</span>
-          <span style={{fontSize:10,color:T.muted,background:"rgba(0,0,0,.06)",borderRadius:20,padding:"2px 7px"}}>R{round} · 🌐</span>
-        </div>
-        <div style={{display:"flex",gap:6,alignItems:"center"}}>
-          {isMyTurn&&<TimerRing timeLeft={timeLeft}/>}
-          <MuteBtn/>
-          <Btn small variant="ghost" onClick={()=>setShowHistory(true)}>📜</Btn>
-          <Btn small variant="ghost" onClick={()=>setShowRules(true)}>Rules</Btn>
-          <Btn small variant="outline" onClick={onQuit}>Exit</Btn>
-        </div>
-      </div>
+    <GameShell>
+      <YourTurnFlash show={isMyTurn&&timeLeft===20}/>
+      <GameHeader round={round} subtitle="Online" isMyTurn={isMyTurn} timeLeft={timeLeft} onHistory={()=>setShowHistory(true)} onRules={()=>setShowRules(true)} onQuit={onQuit}/>
       {/* Score bar */}
-      <div className="game-scores" style={{padding:"6px 10px",display:"flex",gap:5,overflowX:"auto"}}>
+      <div style={{padding:"10px 12px 2px",display:"flex",gap:6,overflowX:"auto"}}>
         {activePlayers.map(n=><ScoreChip key={n} name={n} score={scores?.[n]||0} limit={sl} isActive={currentPlayer===n} isElim={(eliminated||[]).includes(n)} isYou={n===myName}/>)}
       </div>
       {/* Opponents */}
-      <div className="game-opponents" style={{display:"flex",gap:8,justifyContent:"center",padding:"6px 10px",flexWrap:"wrap"}}>
+      <div style={{display:"flex",gap:10,justifyContent:"center",padding:"10px 12px 0",flexWrap:"wrap"}}>
         {opponents.map(name=>{
-          const h=hands?.[name]||[],isCur=currentPlayer===name,bubble=chatMsgs[name];
-          return(
-            <div key={name} style={{position:"relative",background:isCur?"rgba(37,99,235,.08)":T.surface,backdropFilter:"blur(12px)",border:isCur?`1.5px solid ${T.accent}`:"1.5px solid rgba(255,255,255,.9)",borderRadius:12,padding:"8px 10px",textAlign:"center",minWidth:80,boxShadow:T.shadow}}>
-              {bubble&&<ChatBubble msg={bubble.text} isMe={false} dying={bubble.dying} name={name}/>}
-              <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:5,marginBottom:6}}>
-                <span style={{fontSize:12}}>👤</span>
-                <span style={{fontWeight:700,fontSize:11,color:isCur?T.accent:T.ink,maxWidth:58,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{name}</span>
-                {isCur&&<span style={{fontSize:9,color:T.accent,fontWeight:700,animation:"pulse 1s infinite"}}>▶</span>}
-              </div>
-              <FanCards count={h.length||5}/>
-            </div>
-          );
+          const h=hands?.[name]||[];
+          return <OpponentSeat key={name} name={name} count={h.length||5} isCur={currentPlayer===name} bubble={chatMsgs[name]}/>;
         })}
       </div>
-      {/* Table — wild peeks from bottom */}
-      <div className="game-table" style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:10,padding:"4px 12px",position:"relative",minHeight:200}}>
-        {wildCard&&(
-          <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(245,158,11,.1)",border:"1px solid rgba(245,158,11,.3)",borderRadius:20,padding:"4px 14px"}}>
-            <span style={{fontSize:14}}>🌟</span>
-            <span style={{fontSize:12,fontWeight:700,color:T.gold}}>Wild · {wildCard.rank}s = 0 pts</span>
-            <Card card={wildCard} small/>
-          </div>
-        )}
-        <div style={{display:"flex",gap:24,alignItems:"flex-end",justifyContent:"center"}}>
-          <div style={{textAlign:"center"}}>
-            <div style={{fontSize:9,fontWeight:600,color:T.muted,marginBottom:5,textTransform:"uppercase",letterSpacing:.5}}>Stock ({stock?.length||0})</div>
-            {stock?.length>0?<Card card={stock[0]} faceDown glowGreen={isMyTurn&&drawFrom==="stock"} onClick={isMyTurn?selStock:undefined} badge={drawFrom==="stock"?"✓ Draw":null}/>:<div style={{width:64,height:92,borderRadius:10,border:"2px dashed rgba(0,0,0,.1)"}}/>}
-          </div>
-          <div style={{textAlign:"center"}}>
-            <div style={{fontSize:9,fontWeight:600,color:T.muted,marginBottom:5,textTransform:"uppercase",letterSpacing:.5}}>Discard</div>
-            {pileTop?<Card card={pileTop} glowGreen={isMyTurn&&drawFrom==="pile"} onClick={isMyTurn?selPile:undefined} badge={drawFrom==="pile"?"✓ Draw":null}/>:<div style={{width:64,height:92,borderRadius:10,border:"2px dashed rgba(0,0,0,.1)"}}/>}
-          </div>
-        </div>
-        {isMyTurn&&(
-          <div style={{display:"flex",gap:4,alignItems:"center",background:"rgba(0,0,0,.04)",borderRadius:20,padding:"6px 14px"}}>
-            {[["Source",drawFrom!=null],["Drop",dropIdxs.length>0],["SWAP",readySwap]].map(([label,done],i)=>(
-              <div key={i} style={{display:"flex",alignItems:"center",gap:3}}>
-                <div style={{width:18,height:18,borderRadius:"50%",background:done?T.green:"rgba(0,0,0,.1)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:9,color:done?"#fff":T.muted,fontWeight:700,transition:"all .2s"}}>{done?"✓":i+1}</div>
-                <span style={{fontSize:10,color:done?T.green:T.muted,fontWeight:done?700:400}}>{label}</span>
-                {i<2&&<span style={{color:"rgba(0,0,0,.15)",fontSize:10}}>›</span>}
-              </div>
-            ))}
-          </div>
-        )}
-        <div style={{fontSize:12,color:isMyTurn?T.accent:T.muted,fontWeight:isMyTurn?600:400,textAlign:"center",fontStyle:isMyTurn?"normal":"italic"}}>{isMyTurn?msg:`⏳ ${currentPlayer}'s turn...`}</div>
-      </div>
-      {/* My hand */}
-      <div className="game-hand" style={{position:"relative",background:T.surface,backdropFilter:"blur(16px)",borderTop:"1px solid rgba(0,0,0,.07)",padding:"10px 12px 16px"}}>
-        {chatMsgs[myName]&&(
-          <div style={{position:"absolute",bottom:"100%",right:12,marginBottom:6,zIndex:20}}>
-            <ChatBubble msg={chatMsgs[myName].text} isMe={true} dying={chatMsgs[myName].dying}/>
-          </div>
-        )}
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
-          <div style={{display:"flex",alignItems:"center",gap:8}}>
-            <span style={{fontWeight:800,fontSize:13}}>You</span>
-            <span style={{fontSize:11,fontFamily:T.mono,background:"rgba(0,0,0,.06)",borderRadius:6,padding:"2px 7px",color:T.ink}}>{handTotal(myHand,wildCard)} pts</span>
-          </div>
-          {isMyTurn?<div style={{display:"flex",gap:7}}><Btn small variant="green" onClick={doSwap} disabled={!readySwap}>⇄ SWAP</Btn><Btn small variant="danger" onClick={doShow}>📢 SHOW</Btn></div>:<span style={{fontSize:11,color:T.muted,fontStyle:"italic"}}>Waiting...</span>}
-        </div>
-        <div style={{display:"flex",gap:7,justifyContent:"safe center",flexWrap:"nowrap",overflowX:"auto",paddingTop:22,paddingBottom:8}}>
-          {myHand.map((card,idx)=><Card key={card.id} card={card} selected={dropIdxs.includes(idx)} onClick={isMyTurn?()=>toggleDrop(idx):undefined} badge={dropIdxs.includes(idx)?"Drop":null}/>)}
-        </div>
-      </div>
+      {/* Playmat */}
+      <TableCenter wildCard={wildCard} stockCount={stock?.length||0} stockTop={stock?.[0]} pileTop={pileTop}
+        isMyTurn={isMyTurn} drawFrom={drawFrom} onStock={selStock} onPile={selPile} sourceBadge="✓ Draw"
+        steps={[["Source",drawFrom!=null],["Drop",dropIdxs.length>0],["Swap",readySwap]]}
+        msg={isMyTurn?msg:`⏳ ${currentPlayer}'s turn...`}/>
+      {/* Your hand */}
+      <HandDock myHand={myHand} wildCard={wildCard} isMyTurn={isMyTurn} dropIdxs={dropIdxs}
+        onToggle={toggleDrop} onSwap={doSwap} onShow={doShow} readySwap={readySwap}
+        waitingLabel="Waiting..." bubble={chatMsgs[myName]}/>
+
       {showRules&&<RulesModal onClose={()=>setShowRules(false)} limit={sl} penalty={penalty||50}/>}
       {showHistory&&<HistoryModal onClose={()=>setShowHistory(false)} history={gs.history||[]} allPlayers={allPlayers} scores={scores} scoreLimit={sl}/>}
-      {/* Carrom Pool chat — FloatingFAB + tray */}
-      <VoicePanel roomCode={roomCode} myName={myName}/>
       <ChatSidePanel
         open={chatOpen}
         onToggle={()=>setChatOpen(p=>!p)}
@@ -346,6 +270,6 @@ export function OnlineGameScreen({roomCode,myName,onQuit}){
         chatLog={chatLog}
         myName={myName}
       />
-    </div>
+    </GameShell>
   );
 }

@@ -1,7 +1,7 @@
 /* eslint-disable */
 
 // ── Firebase REST helpers ──────────────────────────────────────────────────────
-export const FB = (process.env.REACT_APP_FIREBASE_URL || "https://five-cards-f8dcc-default-rtdb.firebaseio.com").replace(/\/$/, "");
+export const FB = "https://five-cards-f8dcc-default-rtdb.firebaseio.com";
 
 export const AUTH = "?auth=";// no auth needed for public rules
 
@@ -13,7 +13,6 @@ export function dbListen(key,cb){
     if(stopped)return;
     try{
       const r=await fetch(`${FB}/${key}.json`);
-      if(stopped)return;
       if(r.ok){
         const t=await r.text();
         if(t!==lastJson){
@@ -25,7 +24,7 @@ export function dbListen(key,cb){
           if(idleCount>3)interval=Math.min(1200,interval+200);
         }
       }
-    }catch(_){interval=Math.min(5000,interval*2);}// slow down on error
+    }catch(_){interval=800;}// slow down on error
     if(!stopped)timer=setTimeout(poll,interval);
   }
   poll();

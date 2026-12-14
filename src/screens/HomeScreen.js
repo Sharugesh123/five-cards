@@ -1,27 +1,130 @@
-import {useState} from 'react';
-import {RulesModal} from '../components/modals';
-import {SFX} from '../audio/sfx';
-const lessons=[['Your objective','Finish with the lowest hand total when SHOW is called. The last surviving player wins.'],['Wild cards','The revealed wild rank is worth zero. Aces count 1; face cards count 10.'],['Make a swap','Choose Stock or Discard, select one card or several of the same rank, then press SWAP.'],['Call SHOW','Call SHOW when you think your total is lowest. A wrong claim adds the configured penalty.']];
-export function HomeScreen({onPlayAI,onPlayFriends,profile,onProfile}){
- const [players,P]=useState(2),[limit,L]=useState(300),[penalty,Q]=useState(50),[difficulty,D]=useState('normal'),[rules,R]=useState(false),[step,S]=useState(0),[fx,F]=useState(.7),[music,M]=useState(.35),[panel,setPanel]=useState(null);
- const valid=Number.isInteger(limit)&&limit>=10&&limit<=9999&&Number.isInteger(penalty)&&penalty>=1&&penalty<=9999;
- const skins=[['red','Burgundy',0],['blue','Midnight',1],['green','Forest',3]];
- const rank=profile.wins>=3?'Gold':profile.wins>=1?'Silver':'Bronze';
- function open(p){SFX.tap();setPanel(p);}
- function skin(id){onProfile({...profile,skin:id});}
- return <main className="club-lobby">
- <header className="club-header"><button className="club-profile" onClick={()=>open('profile')}><span className="club-avatar">{(profile.name||'P').slice(0,1).toUpperCase()}</span><span><strong>{profile.name||'Player'}</strong><small>{rank} league · View profile</small></span></button><div className="club-logo">♠ FIVE CARDS <small>CLASSIC CLUB</small></div><div className="club-wallet"><span>★ {profile.wins*100} RP</span><button onClick={()=>open('settings')} aria-label="Settings">⚙</button></div></header>
- <div className="club-stage"><nav className="club-rail" aria-label="Club navigation"><button onClick={()=>open('profile')}><b>♛</b>Profile</button><button onClick={()=>open('collection')}><b>♠</b>Collection</button><button onClick={()=>open('rank')}><b>★</b>Ranking</button></nav>
- <section className="club-arena"><div className="club-kicker">THE ORIGINAL CARD CHALLENGE</div><h1>Choose your table</h1><div className="club-modes"><button className="club-mode solo" onClick={()=>open('ai')}><span className="mode-tag">OFFLINE</span><div className="mode-art" aria-hidden="true"><i>A♠</i><i>K♥</i><i>5♣</i></div><strong>Solo table</strong><small>Challenge the AI</small><span className="mode-play">PLAY NOW ›</span></button><button className="club-mode friends" onClick={()=>open('online')}><span className="mode-tag">MULTIPLAYER</span><div className="mode-art" aria-hidden="true"><i>Q♦</i><i>A♣</i><i>J♥</i></div><strong>Friends club</strong><small>Create or join a room</small><span className="mode-play">PLAY ONLINE ›</span></button></div></section>
- <aside className="club-rail"><button onClick={()=>{S(0);open('tutorial')}}><b>?</b>Learn</button><button onClick={()=>R(true)}><b>▤</b>Rules</button><button onClick={()=>open('settings')}><b>♫</b>Audio</button></aside></div>
- <footer className="club-footer"><span>● CLASSIC RULES</span><span className="rotate-hint">↻ Rotate your phone for the full table</span><span>SWAP · CLAIM · SURVIVE</span></footer>
- {rules&&<RulesModal onClose={()=>R(false)} limit={limit} penalty={penalty}/>}
- {panel&&<div className="classic-dialog club-dialog" role="dialog" aria-modal="true" aria-label={panel}><section className="home-panel"><button className="club-close" aria-label="Close" onClick={()=>setPanel(null)}>×</button>
- {(panel==='ai'||panel==='online')&&<><h2>{panel==='ai'?'Solo table':'Friends club'}</h2>{panel==='ai'&&<><label>Players<select value={players} onChange={e=>P(+e.target.value)}>{[2,3,4,5,6].map(n=><option key={n}>{n}</option>)}</select></label><label>Difficulty<select value={difficulty} onChange={e=>D(e.target.value)}><option value="easy">Easy</option><option value="normal">Standard</option><option value="hard">Hard</option></select></label></>}<label>Elimination score<input type="number" min="10" max="9999" value={limit} onChange={e=>L(+e.target.value)}/></label><label>Wrong SHOW penalty<input type="number" min="1" max="9999" value={penalty} onChange={e=>Q(+e.target.value)}/></label><button className="primary" disabled={!valid} onClick={()=>{SFX.tap();if(panel==='ai')onPlayAI(players,limit,penalty,difficulty);else onPlayFriends(limit,penalty);}}> {panel==='ai'?'Start match':'Enter online lobby'} ›</button></>}
- {panel==='profile'&&<><h2>Player profile</h2><label>Name<input maxLength={24} value={profile.name} onChange={e=>onProfile({...profile,name:e.target.value})}/></label><p>Matches: {profile.played} · Wins: {profile.wins}</p><p>Win rate: {profile.played?Math.round(profile.wins/profile.played*100):0}%</p><h3>Achievements</h3><p>{profile.wins>=1?'✓':'🔒'} First victory · {profile.wins>=3?'✓':'🔒'} Triple crown</p></>}
- {panel==='collection'&&<><h2>Card collection</h2>{skins.map(([id,name,wins])=><button className="skin-choice" key={id} disabled={profile.wins<wins} onClick={()=>skin(id)}><span style={{background:({red:'#7d302d',blue:'#203e65',green:'#245c43'})[id]}}>♠</span>{profile.skin===id?'✓ ':''}{name}{profile.wins<wins?` · ${wins} wins`:''}</button>)}</>}
- {panel==='rank'&&<><h2>{rank} league</h2><p>{profile.wins*100} ranking points</p><p>Local ranking only — stored on this device.</p></>}
- {panel==='settings'&&<><h2>Audio settings</h2><label>Sound effects<input type="range" min="0" max="1" step=".05" value={fx} onChange={e=>{F(+e.target.value);SFX.setVolumes(+e.target.value,music);SFX.tap();}}/></label><label>Music<input type="range" min="0" max="1" step=".05" value={music} onChange={e=>{M(+e.target.value);SFX.setVolumes(fx,+e.target.value);}}/></label></>}
- {panel==='tutorial'&&<><small>LESSON {step+1} / {lessons.length}</small><h2>{lessons[step][0]}</h2><p>{lessons[step][1]}</p><button disabled={step===0} onClick={()=>S(step-1)}>Back</button> <button onClick={()=>step===lessons.length-1?setPanel(null):S(step+1)}>{step===lessons.length-1?'Finish':'Next'}</button></>}
- </section></div>}</main>;
+/* eslint-disable */
+import { useState } from "react";
+import { T, BASE_CSS } from "../theme";
+import { AI_NAMES } from "../game/constants";
+import { RulesModal } from "../components/modals";
+import { Panel, Btn, Card } from "../components/ui";
+import { SFX } from "../audio/sfx";
+
+const HERO=[
+  {card:{id:"h1",rank:"K",suit:"♥"},rot:-16,x:-46,y:10,i:0},
+  {card:{id:"h3",rank:"A",suit:"♦"},rot:16,x:46,y:10,i:1},
+  {card:{id:"h2",rank:"5",suit:"♠"},rot:0,x:0,y:-4,i:2},
+];
+
+function Label({children}){
+  return(
+    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
+      <span style={{fontSize:10,fontWeight:700,color:T.accent,letterSpacing:2.2,textTransform:"uppercase"}}>{children}</span>
+      <div style={{flex:1,height:1,background:"linear-gradient(90deg,rgba(227,180,79,.4),transparent)"}}/>
+    </div>
+  );
+}
+
+function NumberField({label,value,onChange,quick,current,onQuick,color}){
+  return(
+    <div>
+      <p style={{fontSize:11,color:T.muted,fontWeight:600,marginBottom:6}}>{label}</p>
+      <input type="text" inputMode="numeric" value={value} onChange={onChange}
+        style={{width:"100%",padding:"10px",borderRadius:12,border:`1px solid ${T.border}`,fontSize:20,fontWeight:700,color:T.ink,textAlign:"center",outline:"none",background:"rgba(0,0,0,.28)",fontFamily:T.mono,boxShadow:"inset 0 2px 6px rgba(0,0,0,.3)",marginBottom:8}}/>
+      <div style={{display:"flex",gap:5}}>
+        {quick.map(v=>{
+          const on=current===v;
+          return(
+            <button key={v} className="btn" onClick={()=>{SFX.tap();onQuick(v);}}
+              style={{flex:1,padding:"7px 0",borderRadius:9,border:"none",cursor:"pointer",fontSize:11,fontWeight:700,fontFamily:T.mono,
+                background:on?color:"rgba(255,255,255,.07)",color:on?(color===T.red?"#fff":T.accentInk):T.muted,
+                boxShadow:on?"0 2px 8px rgba(0,0,0,.3)":"none"}}>{v}</button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── Home Screen ───────────────────────────────────────────────────────────────
+export function HomeScreen({onPlayAI,onPlayFriends}){
+  const [players,setPlayers]=useState(2);
+  const [limit,setLimit]=useState(300);
+  const [limInput,setLimInput]=useState("300");
+  const [penalty,setPenalty]=useState(50);
+  const [penInput,setPenInput]=useState("50");
+  const [rules,setRules]=useState(false);
+
+  const handleLim=e=>{const v=e.target.value.replace(/\D/g,"");setLimInput(v);const n=+v;if(n>=10&&n<=9999)setLimit(n);};
+  const handlePen=e=>{const v=e.target.value.replace(/\D/g,"");setPenInput(v);const n=+v;if(n>=1&&n<=9999)setPenalty(n);};
+
+  return(
+    <div style={{minHeight:"100vh",fontFamily:T.font,color:T.ink,display:"flex",flexDirection:"column",alignItems:"center",padding:"0 18px 40px",overflowX:"hidden"}}>
+      <style>{BASE_CSS}</style>
+
+      {/* Hero */}
+      <div style={{textAlign:"center",padding:"26px 0 18px",width:"100%"}}>
+        <div style={{position:"relative",height:112,width:200,margin:"0 auto 4px",animation:"floatY 5s ease-in-out infinite"}}>
+          {HERO.map(({card,rot,x,y,i})=>(
+            <div key={card.id} style={{position:"absolute",left:"50%",top:0,marginLeft:-32,transform:`translate(${x}px,${y}px) rotate(${rot}deg)`,transformOrigin:"50% 120%",zIndex:i===2?3:1}}>
+              <Card card={card} i={i+1}/>
+            </div>
+          ))}
+        </div>
+        <h1 style={{fontFamily:T.display,fontWeight:900,fontSize:42,margin:"8px 0 0",lineHeight:1,letterSpacing:.5,animation:"fadeUp .6s .1s both",
+          background:"linear-gradient(180deg,#FBE3A0 0%,#E3B44F 55%,#B8861F 100%)",WebkitBackgroundClip:"text",backgroundClip:"text",WebkitTextFillColor:"transparent",filter:"drop-shadow(0 3px 6px rgba(0,0,0,.45))"}}>5 Cards</h1>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:10,marginTop:10,animation:"fadeUp .6s .2s both"}}>
+          <div style={{width:34,height:1,background:"linear-gradient(90deg,transparent,rgba(227,180,79,.6))"}}/>
+          <span style={{fontSize:10,color:T.muted,letterSpacing:3.2,textTransform:"uppercase"}}>Swap · Claim · Survive</span>
+          <div style={{width:34,height:1,background:"linear-gradient(270deg,transparent,rgba(227,180,79,.6))"}}/>
+        </div>
+      </div>
+
+      <div style={{width:"100%",maxWidth:380,display:"flex",flexDirection:"column",gap:14,animation:"riseIn .6s .25s both"}}>
+
+        {/* VS AI */}
+        <Panel style={{padding:"16px 16px 18px"}}>
+          <Label>Play vs AI</Label>
+          <div style={{display:"flex",gap:8,justifyContent:"center",marginBottom:8}}>
+            {[2,3,4,5,6].map(n=>{
+              const on=players===n;
+              return(
+                <button key={n} className="btn" onClick={()=>{SFX.tap();setPlayers(n);}}
+                  style={{width:46,height:46,borderRadius:"50%",cursor:"pointer",fontSize:17,fontWeight:800,fontFamily:T.display,
+                    border:on?"2px solid #FBE3A0":`1px solid ${T.border}`,
+                    background:on?"linear-gradient(180deg,#F2CC72,#D9A63C)":"rgba(0,0,0,.25)",color:on?T.accentInk:T.ink,
+                    boxShadow:on?"0 4px 14px rgba(227,180,79,.45)":"none",transform:on?"scale(1.1)":"scale(1)"}}>
+                  {n}
+                </button>
+              );
+            })}
+          </div>
+          <p style={{fontSize:11,color:T.muted,textAlign:"center",marginBottom:14,minHeight:15}}>
+            You vs {AI_NAMES.slice(0,players-1).join(" · ")}
+          </p>
+          <Btn onClick={()=>{SFX.tap();onPlayAI(players,limit,penalty);}} style={{width:"100%",fontSize:16,padding:"14px"}}>▶ Start game</Btn>
+        </Panel>
+
+        {/* Friends */}
+        <Panel style={{padding:"16px 16px 18px"}}>
+          <Label>Play with friends</Label>
+          <p style={{fontSize:12,color:T.muted,marginBottom:12,lineHeight:1.5}}>Create a private room and share the code, or join one with a code.</p>
+          <Btn variant="green" onClick={()=>{SFX.tap();onPlayFriends(limit,penalty);}} style={{width:"100%",fontSize:15,padding:"13px"}}>Create / Join room</Btn>
+        </Panel>
+
+        {/* Table rules */}
+        <Panel style={{padding:"16px 16px 18px"}}>
+          <Label>Table settings</Label>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+            <NumberField label="Elimination score" value={limInput} onChange={handleLim} quick={[100,200,300]} current={limit} onQuick={v=>{setLimit(v);setLimInput(String(v));}} color={T.accent}/>
+            <NumberField label="Wrong-show penalty" value={penInput} onChange={handlePen} quick={[20,50,100]} current={penalty} onQuick={v=>{setPenalty(v);setPenInput(String(v));}} color={T.red}/>
+          </div>
+        </Panel>
+
+        <div style={{textAlign:"center"}}>
+          <button className="btn" onClick={()=>setRules(true)}
+            style={{background:"none",border:"none",color:T.muted,fontSize:12,cursor:"pointer",fontFamily:T.font,padding:"6px 14px",letterSpacing:.5,textDecoration:"underline",textUnderlineOffset:4,textDecorationColor:"rgba(227,180,79,.4)"}}>
+            How to play
+          </button>
+        </div>
+      </div>
+      {rules&&<RulesModal onClose={()=>setRules(false)} limit={limit} penalty={penalty}/>}
+    </div>
+  );
 }

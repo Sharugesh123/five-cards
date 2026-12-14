@@ -51,9 +51,9 @@ export const ChatBubble=memo(({msg,isMe,dying,name})=>{
       )}
       <div style={{
         background:isMe
-          ?"linear-gradient(135deg,#2563EB 0%,#7c3aed 100%)"
+          ?"linear-gradient(135deg,#E3B44F 0%,#B8861F 100%)"
           :"rgba(255,255,255,.96)",
-        color:isMe?"#fff":"#111218",
+        color:isMe?"#2B1D04":"#111218",
         borderRadius:isMe?"18px 18px 4px 18px":"18px 18px 18px 4px",
         padding:isEmoji?"6px 10px":"8px 13px",
         fontSize:isEmoji?30:12,
@@ -63,7 +63,7 @@ export const ChatBubble=memo(({msg,isMe,dying,name})=>{
         whiteSpace:isEmoji?"nowrap":"pre-wrap",
         wordBreak:"break-word",
         boxShadow:isMe
-          ?"0 6px 24px rgba(37,99,235,.5),0 2px 6px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.2)"
+          ?"0 6px 24px rgba(227,180,79,.5),0 2px 6px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.2)"
           :"0 4px 16px rgba(0,0,0,.2),0 1px 4px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.9)",
         border:isMe?"none":"1.5px solid rgba(255,255,255,.9)",
         backdropFilter:isMe?"none":"blur(8px)",
@@ -134,7 +134,7 @@ export function ChatSidePanel({onSend,chatLog,myName,open,onToggle}){
       <div style={{
         position:"fixed",top:0,left:0,bottom:0,
         width:240,zIndex:139,
-        background:"linear-gradient(180deg,rgba(8,8,20,.97),rgba(4,4,14,.99))",
+        background:"linear-gradient(180deg,rgba(4,26,19,.97),rgba(2,15,11,.99))",
         backdropFilter:"blur(28px)",WebkitBackdropFilter:"blur(28px)",
         borderRight:"1.5px solid rgba(255,255,255,.08)",
         boxShadow:"8px 0 40px rgba(0,0,0,.7)",
@@ -148,7 +148,7 @@ export function ChatSidePanel({onSend,chatLog,myName,open,onToggle}){
         <div style={{
           padding:"52px 14px 10px",
           borderBottom:"1px solid rgba(255,255,255,.07)",
-          background:"linear-gradient(180deg,rgba(37,99,235,.18),transparent)",
+          background:"linear-gradient(180deg,rgba(227,180,79,.18),transparent)",
         }}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
             <div style={{display:"flex",alignItems:"center",gap:8}}>
@@ -197,11 +197,11 @@ export function ChatSidePanel({onSend,chatLog,myName,open,onToggle}){
                 <div style={{
                   width:22,height:22,borderRadius:"50%",flexShrink:0,
                   background:isMe
-                    ?"linear-gradient(135deg,#2563EB,#7c3aed)"
+                    ?"linear-gradient(135deg,#E3B44F,#B8861F)"
                     :"linear-gradient(135deg,#374151,#1f2937)",
                   display:"flex",alignItems:"center",justifyContent:"center",
-                  fontSize:10,fontWeight:800,color:"#fff",
-                  boxShadow:isMe?"0 2px 8px rgba(37,99,235,.4)":"none",
+                  fontSize:10,fontWeight:800,color:"#2B1D04",
+                  boxShadow:isMe?"0 2px 8px rgba(227,180,79,.4)":"none",
                 }}>{(m.name||"?")[0].toUpperCase()}</div>
                 <div style={{maxWidth:148}}>
                   {!isMe&&(
@@ -213,17 +213,17 @@ export function ChatSidePanel({onSend,chatLog,myName,open,onToggle}){
                   )}
                   <div style={{
                     background:isMe
-                      ?"linear-gradient(135deg,#2563EB,#7c3aed)"
+                      ?"linear-gradient(135deg,#E3B44F,#B8861F)"
                       :"rgba(255,255,255,.09)",
                     border:isMe?"none":"1px solid rgba(255,255,255,.1)",
                     borderRadius:isMe?"14px 14px 3px 14px":"14px 14px 14px 3px",
                     padding:isEmoji?"4px 8px":"7px 10px",
                     fontSize:isEmoji?22:11,
                     fontWeight:700,
-                    color:isMe?"#fff":"rgba(255,255,255,.88)",
+                    color:isMe?"#2B1D04":"rgba(255,255,255,.88)",
                     lineHeight:isEmoji?1:1.4,
                     wordBreak:"break-word",
-                    boxShadow:isMe?"0 3px 12px rgba(37,99,235,.35)":"none",
+                    boxShadow:isMe?"0 3px 12px rgba(227,180,79,.35)":"none",
                   }}>{m.text}</div>
                 </div>
               </div>
@@ -240,10 +240,10 @@ export function ChatSidePanel({onSend,chatLog,myName,open,onToggle}){
           {TABS.map(({id,icon})=>(
             <button key={id} onClick={()=>setTab(id)} style={{
               flex:1,padding:"8px 0",border:"none",cursor:"pointer",
-              background:tab===id?"rgba(37,99,235,.25)":"transparent",
+              background:tab===id?"rgba(227,180,79,.25)":"transparent",
               color:tab===id?"#fff":"rgba(255,255,255,.35)",
               fontSize:18,
-              borderBottom:tab===id?"2px solid #2563EB":"2px solid transparent",
+              borderBottom:tab===id?"2px solid #E3B44F":"2px solid transparent",
               transition:"all .12s",
             }}>{icon}</button>
           ))}
@@ -259,7 +259,7 @@ export function ChatSidePanel({onSend,chatLog,myName,open,onToggle}){
                 <div key={ri} style={{display:"flex",justifyContent:"space-around",marginBottom:ri<2?6:0}}>
                   {row.map((e,ei)=>(
                     <button key={e}
-                      onPointerDown={ev=>{ev.currentTarget.style.transform="scale(.78)";ev.currentTarget.style.background="rgba(37,99,235,.4)";}}
+                      onPointerDown={ev=>{ev.currentTarget.style.transform="scale(.78)";ev.currentTarget.style.background="rgba(227,180,79,.4)";}}
                       onPointerUp={ev=>{ev.currentTarget.style.transform="";ev.currentTarget.style.background="rgba(255,255,255,.07)";send(e);}}
                       onPointerLeave={ev=>{ev.currentTarget.style.transform="";ev.currentTarget.style.background="rgba(255,255,255,.07)";}}
                       style={{
@@ -282,7 +282,7 @@ export function ChatSidePanel({onSend,chatLog,myName,open,onToggle}){
             <div style={{display:"flex",flexDirection:"column",gap:5}}>
               {CHAT_PHRASES.map(({s,l},i)=>(
                 <button key={s}
-                  onPointerDown={ev=>{ev.currentTarget.style.background="rgba(37,99,235,.5)";ev.currentTarget.style.transform="scale(.97)";}}
+                  onPointerDown={ev=>{ev.currentTarget.style.background="rgba(227,180,79,.5)";ev.currentTarget.style.transform="scale(.97)";}}
                   onPointerUp={ev=>{ev.currentTarget.style.background="rgba(255,255,255,.07)";ev.currentTarget.style.transform="";send(l);}}
                   onPointerLeave={ev=>{ev.currentTarget.style.background="rgba(255,255,255,.07)";ev.currentTarget.style.transform="";}}
                   style={{
@@ -311,15 +311,15 @@ export function ChatSidePanel({onSend,chatLog,myName,open,onToggle}){
                   style={{
                     flex:1,padding:"9px 10px",borderRadius:10,
                     background:"rgba(255,255,255,.08)",
-                    border:"1.5px solid rgba(37,99,235,.4)",
+                    border:"1.5px solid rgba(227,180,79,.4)",
                     color:"#fff",fontSize:12,fontFamily:T.font,
-                    outline:"none",caretColor:"#60a5fa",
+                    outline:"none",caretColor:"#F2CC72",
                   }}
                 />
                 <button onClick={()=>send(customText)} style={{
                   padding:"9px 12px",borderRadius:10,border:"none",
-                  background:customText.trim()?"linear-gradient(135deg,#2563EB,#7c3aed)":"rgba(255,255,255,.08)",
-                  color:customText.trim()?"#fff":"rgba(255,255,255,.3)",
+                  background:customText.trim()?"linear-gradient(135deg,#E3B44F,#B8861F)":"rgba(255,255,255,.08)",
+                  color:customText.trim()?"#2B1D04":"rgba(255,255,255,.3)",
                   fontWeight:800,fontSize:12,cursor:"pointer",fontFamily:T.font,
                   transition:"all .12s",
                 }}>↑</button>
@@ -350,23 +350,23 @@ export function ChatSidePanel({onSend,chatLog,myName,open,onToggle}){
         animation:"tabPulse 2.5s ease-in-out infinite",
       }}>
         <div style={{
-          background:"linear-gradient(180deg,#2563EB,#7c3aed)",
+          background:"linear-gradient(180deg,#E3B44F,#B8861F)",
           borderRadius:"0 12px 12px 0",
           padding:"12px 7px",
-          boxShadow:"4px 0 20px rgba(37,99,235,.55)",
+          boxShadow:"4px 0 20px rgba(227,180,79,.55)",
           display:"flex",flexDirection:"column",alignItems:"center",gap:4,
           borderLeft:"none",
-          border:"1.5px solid rgba(255,255,255,.15)",
+          border:"1.5px solid rgba(255,255,255,.35)",
           borderLeft:"none",
         }}>
           <span style={{fontSize:18,lineHeight:1}}>💬</span>
           <span style={{
-            fontSize:9,fontWeight:900,color:"rgba(255,255,255,.8)",
+            fontSize:9,fontWeight:900,color:"rgba(43,29,4,.85)",
             letterSpacing:1,textTransform:"uppercase",
             writingMode:"vertical-rl",textOrientation:"mixed",
             transform:"rotate(180deg)",
           }}>Chat</span>
-          <span style={{fontSize:12,color:"rgba(255,255,255,.6)"}}>{open?"◀":"▶"}</span>
+          <span style={{fontSize:12,color:"rgba(43,29,4,.65)"}}>{open?"◀":"▶"}</span>
         </div>
       </div>
     </>

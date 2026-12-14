@@ -3,8 +3,9 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { vibrate } from "../utils/device";
 import { SFX } from "../audio/sfx";
 import { T, BASE_CSS } from "../theme";
+import { GameShell, YourTurnFlash, GameHeader, OpponentSeat, TableCenter, HandDock } from "../components/table";
 import { makeDeck, shuffle, cardPts, handTotal } from "../game/deck";
-import { MuteBtn, Btn, ScoreChip, TimerRing, Card, FanCards } from "../components/ui";
+import { MuteBtn, Btn, ScoreChip, TimerRing, Card, FanCards, CardBack } from "../components/ui";
 import { ChatBubble, ChatSidePanel } from "../components/chat";
 import { RulesModal, HistoryModal } from "../components/modals";
 import { EliminatedBanner, GameOverBanner } from "../components/banners";
@@ -12,7 +13,7 @@ import { RoundResult } from "../components/RoundResult";
 
 
 // ── AI Game Screen ────────────────────────────────────────────────────────────
-export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty="normal",onResult}){
+export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit}){
   const allPlayers=players,YOU=players[0];
   const isAI=useCallback(n=>n!==YOU,[YOU]);
 
@@ -78,7 +79,7 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty
     setMsg(a[si]===YOU?"Pick source · select drop · SWAP":`${a[si]}'s turn...`);
     if(a[si]===YOU){startTurnTimer();SFX.yourTurn();}
   }
-  useEffect(()=>{SFX.startMusic();SFX.deal();deal();return()=>SFX.stopMusic();},[]);// eslint-disable-line
+  useEffect(()=>{SFX.startMusic();deal();return()=>SFX.stopMusic();},[]);// eslint-disable-line
 
   // Timer expiry: auto-skip immediately, no popup
   useEffect(()=>{
@@ -108,15 +109,14 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty
       if(rrRef.current||gwRef.current)return;
       const wc=wildRef.current,p=pileRef.current,s=stockRef.current,a=activeRef.current,tidx=turnIdxRef.current;
       // Decide: SHOW if hand is very low
-      if(handTotal(hand,wc)<=(difficulty==="easy"?5:difficulty==="hard"?Math.max(4,12-hand.length):10)){handleClaim(currentPlayer,hand,wc);return;}
+      if(handTotal(hand,wc)<=10){handleClaim(currentPlayer,hand,wc);return;}
       // Pick draw source
       const topCard=p[p.length-1];
-      const useTop=topCard&&cardPts(topCard,wc)<Math.max(...hand.map(c=>cardPts(c,wc)))&&(difficulty!=="easy"||Math.random()>.35);
+      const useTop=topCard&&cardPts(topCard,wc)<Math.max(...hand.map(c=>cardPts(c,wc)));
       // Find worst group to drop
       const groups={};hand.forEach(c=>{(groups[c.rank]=groups[c.rank]||[]).push(c);});
       let bg=null,bp=-1;
       for(const g of Object.values(groups)){const gp=g.reduce((sum,c)=>sum+cardPts(c,wc),0);if(gp>bp){bp=gp;bg=g;}}
-      if(difficulty==="easy"&&Math.random()<.3)bg=Object.values(groups)[Math.floor(Math.random()*Object.keys(groups).length)];
       if(!bg)return;
       let drew,ns=[...s],np=[...p];
       if(useTop&&topCard){drew=topCard;np=p.slice(0,-1);}
@@ -130,7 +130,7 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty
       const di=new Set(bg.map(c=>c.id));
       const nh=[...hand.filter(c=>!di.has(c.id)),drew];
       np=[...np,...bg];
-      setStock(ns);setPile(np);setHands(prev=>({...prev,[currentPlayer]:nh}));
+      setStock(ns);setPile(np);setHands(prev=>({...prev,[currentPlayer]:nh}));SFX.swap();
       const next=(tidx+1)%a.length;
       setTurnIdx(next);setDrawFrom(null);setDropIdxs([]);
       setMsg(a[next]===YOU?"Pick source · select drop · SWAP":`${a[next]}'s turn...`);
@@ -147,7 +147,6 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty
     const clPts=results.find(r=>r.name===claimerName)?.pts??Infinity;
     const clWon=clPts===lowPts;
     // Use functional update to avoid reading stale scores
-    SFX.deal();
     setScores(prev=>{
       const ns={...prev};
       if(clWon)results.forEach(r=>{if(r.name!==claimerName)ns[r.name]=(ns[r.name]||0)+r.pts;});
@@ -215,115 +214,33 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty
   const pileTop=pile[pile.length-1]||null;
   const readySwap=isMyTurn&&drawFrom!==null&&dropIdxs.length>0;
 
-  const recordedResult=useRef(false);
-  useEffect(()=>{if(gameWinner&&!recordedResult.current){recordedResult.current=true;onResult?.(gameWinner===YOU);}},[gameWinner]);
   if(gameWinner)return<GameOverBanner winner={gameWinner} onPlayAgain={()=>{setGameWinner(null);onQuit();}} onQuit={onQuit}/>;
   if(roundResult)return<RoundResult round={round} roundResult={roundResult} allPlayers={allPlayers} scores={scores} scoreLimit={scoreLimit} penaltyPoints={penaltyPoints} onNext={nextRound} canNext={true} history={history}/>;
   if(newlyElim.length>0)return<EliminatedBanner name={newlyElim[0]} onClose={()=>{const nr=round+1;setNewlyElim([]);setRound(nr);deal(active.filter(n=>!eliminated.includes(n)),nr);}}/>;
 
   return(
-    <div className="classic-game" style={{minHeight:"100vh",background:T.bg,fontFamily:T.font,display:"flex",flexDirection:"column"}}>
-      <style>{BASE_CSS}</style>
-      {/* Header */}
-      <div className="game-header" style={{background:T.surface,backdropFilter:"blur(16px)",borderBottom:"1px solid rgba(0,0,0,.07)",padding:"10px 16px",display:"flex",justifyContent:"space-between",alignItems:"center",position:"sticky",top:0,zIndex:10}}>
-        <div style={{display:"flex",alignItems:"center",gap:8}}>
-          <span style={{fontWeight:900,fontSize:16,letterSpacing:-.3}}>5 CARDS</span>
-          <span style={{fontSize:11,color:T.muted,background:"rgba(0,0,0,.06)",borderRadius:20,padding:"2px 8px"}}>Round {round} · 🤖</span>
-        </div>
-        <div style={{display:"flex",gap:7,alignItems:"center"}}>
-          {isMyTurn&&<TimerRing timeLeft={timeLeft}/>}
-          <MuteBtn/>
-          <Btn small variant="ghost" onClick={()=>setShowHistory(true)}>📜</Btn>
-          <Btn small variant="ghost" onClick={()=>setShowRules(true)}>Rules</Btn>
-          <Btn small variant="outline" onClick={onQuit}>Exit</Btn>
-        </div>
-      </div>
+    <GameShell>
+      <YourTurnFlash show={isMyTurn&&timeLeft===20}/>
+      <GameHeader round={round} subtitle="vs AI" isMyTurn={isMyTurn} timeLeft={timeLeft} onHistory={()=>setShowHistory(true)} onRules={()=>setShowRules(true)} onQuit={onQuit}/>
       {/* Score bar */}
-      <div className="game-scores" style={{padding:"8px 12px",display:"flex",gap:6,overflowX:"auto"}}>
+      <div style={{padding:"10px 12px 2px",display:"flex",gap:6,overflowX:"auto"}}>
         {allPlayers.map(n=><ScoreChip key={n} name={n} score={scores[n]||0} limit={scoreLimit} isActive={active[turnIdx]===n} isElim={eliminated.includes(n)} isYou={n===YOU}/>)}
       </div>
-      {/* ── Opponents row — horizontal across top ── */}
-      <div className="game-opponents" style={{display:"flex",gap:8,justifyContent:"center",padding:"4px 12px 0",flexWrap:"wrap"}}>
+      {/* Opponents */}
+      <div style={{display:"flex",gap:10,justifyContent:"center",padding:"10px 12px 0",flexWrap:"wrap"}}>
         {active.filter(n=>n!==YOU).map(name=>{
-          const h=hands[name]||[],isCur=currentPlayer===name;
-          return(
-            <div key={name} style={{background:isCur?"rgba(37,99,235,.08)":T.surface,backdropFilter:"blur(12px)",border:isCur?`1.5px solid ${T.accent}`:"1.5px solid rgba(0,0,0,.06)",borderRadius:12,padding:"7px 12px",textAlign:"center",boxShadow:T.shadow,minWidth:90}}>
-              <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:5,marginBottom:5}}>
-                <span style={{fontSize:11}}>🤖</span>
-                <span style={{fontWeight:700,fontSize:11,color:isCur?T.accent:T.ink,maxWidth:72,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{name}</span>
-                {isCur&&<span style={{fontSize:9,color:T.accent,fontWeight:700,animation:"pulse 1s infinite"}}>▶</span>}
-              </div>
-              <FanCards count={Math.max(1,h.length||5)}/>
-            </div>
-          );
+          const h=hands[name]||[];
+          return <OpponentSeat key={name} name={name} count={Math.max(1,h.length||5)} isCur={currentPlayer===name} isAI/>;
         })}
       </div>
-
-      {/* ── Table: Wild + Stock + Discard — centred ── */}
-      <div className="game-table" style={{display:"flex",flexDirection:"column",alignItems:"center",gap:8,padding:"10px 12px"}}>
-        {wildCard&&(
-          <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(245,158,11,.1)",border:"1px solid rgba(245,158,11,.3)",borderRadius:20,padding:"4px 14px"}}>
-            <span style={{fontSize:14}}>🌟</span>
-            <span style={{fontSize:12,fontWeight:700,color:T.gold}}>Wild · {wildCard.rank}s = 0 pts</span>
-            <Card card={wildCard} small/>
-          </div>
-        )}
-        <div style={{display:"flex",gap:28,alignItems:"flex-end",justifyContent:"center"}}>
-          <div style={{textAlign:"center"}}>
-            <div style={{fontSize:9,fontWeight:600,color:T.muted,marginBottom:5,textTransform:"uppercase",letterSpacing:.5}}>Stock ({stock.length})</div>
-            {stock.length>0
-              ?<Card card={stock[0]} faceDown glowGreen={isMyTurn&&drawFrom==="stock"} onClick={isMyTurn?selStock:undefined} badge={drawFrom==="stock"?"✓ Source":null}/>
-              :<div style={{width:64,height:92,borderRadius:10,border:"2px dashed rgba(0,0,0,.1)"}}/>
-            }
-          </div>
-          <div style={{textAlign:"center"}}>
-            <div style={{fontSize:9,fontWeight:600,color:T.muted,marginBottom:5,textTransform:"uppercase",letterSpacing:.5}}>Discard</div>
-            {pileTop
-              ?<Card card={pileTop} glowGreen={isMyTurn&&drawFrom==="pile"} onClick={isMyTurn?selPile:undefined} badge={drawFrom==="pile"?"✓ Source":null}/>
-              :<div style={{width:64,height:92,borderRadius:10,border:"2px dashed rgba(0,0,0,.1)"}}/>
-            }
-          </div>
-        </div>
-        {isMyTurn&&(
-          <div style={{display:"flex",gap:5,alignItems:"center",background:"rgba(0,0,0,.04)",borderRadius:20,padding:"5px 14px"}}>
-            {[["Source",drawFrom!=null],["Drop",dropIdxs.length>0],["Swap",readySwap]].map(([label,done],i)=>(
-              <div key={i} style={{display:"flex",alignItems:"center",gap:3}}>
-                <div style={{width:18,height:18,borderRadius:"50%",background:done?T.green:"rgba(0,0,0,.08)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:9,color:done?"#fff":T.muted,fontWeight:700,transition:"all .2s"}}>{done?"✓":i+1}</div>
-                <span style={{fontSize:10,color:done?T.green:T.muted,fontWeight:done?700:400}}>{label}</span>
-                {i<2&&<span style={{color:"rgba(0,0,0,.12)",fontSize:10}}>›</span>}
-              </div>
-            ))}
-          </div>
-        )}
-        <div style={{fontSize:12,color:isMyTurn?T.accent:T.muted,fontWeight:isMyTurn?600:400,textAlign:"center",fontStyle:isMyTurn?"normal":"italic"}}>{msg}</div>
-      </div>
-
-      {/* ── My hand — pinned at bottom, no overflow ── */}
-      <div className="game-hand" style={{position:"relative",background:T.surface,backdropFilter:"blur(16px)",borderTop:"1px solid rgba(0,0,0,.07)",padding:"10px 14px 14px",marginTop:"auto"}}>
-        {myChatMsg&&(
-          <div style={{position:"absolute",bottom:"100%",right:12,marginBottom:6,zIndex:20}}>
-            <ChatBubble msg={myChatMsg.text} isMe={true} dying={myChatMsg.dying}/>
-          </div>
-        )}
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
-          <div style={{display:"flex",alignItems:"center",gap:8}}>
-            <span style={{fontWeight:800,fontSize:13}}>You</span>
-            <span style={{fontSize:11,fontFamily:T.mono,background:"rgba(0,0,0,.06)",borderRadius:6,padding:"2px 7px",color:T.ink}}>{handTotal(myHand,wildCard)} pts</span>
-          </div>
-          {isMyTurn
-            ?<div style={{display:"flex",gap:7}}>
-                <Btn small variant="green" onClick={doSwap} disabled={!readySwap}>⇄ SWAP</Btn>
-                <Btn small variant="danger" onClick={doShow}>📢 SHOW</Btn>
-              </div>
-            :<span style={{fontSize:11,color:T.muted,fontStyle:"italic"}}>{isAI(currentPlayer)?`${currentPlayer} thinking...`:"Wait..."}</span>
-          }
-        </div>
-        <div style={{display:"flex",gap:7,justifyContent:"safe center",flexWrap:"nowrap",overflowX:"auto",paddingTop:22,paddingBottom:8}}>
-          {myHand.map((card,idx)=>(
-            <Card key={card.id} card={card} selected={dropIdxs.includes(idx)} onClick={isMyTurn?()=>toggleDrop(idx):undefined} badge={dropIdxs.includes(idx)?"Drop":null}/>
-          ))}
-        </div>
-      </div>
+      {/* Playmat */}
+      <TableCenter wildCard={wildCard} stockCount={stock.length} stockTop={stock[0]} pileTop={pileTop}
+        isMyTurn={isMyTurn} drawFrom={drawFrom} onStock={selStock} onPile={selPile}
+        steps={[["Source",drawFrom!=null],["Drop",dropIdxs.length>0],["Swap",readySwap]]} msg={msg}/>
+      {/* Your hand */}
+      <HandDock myHand={myHand} wildCard={wildCard} isMyTurn={isMyTurn} dropIdxs={dropIdxs}
+        onToggle={toggleDrop} onSwap={doSwap} onShow={doShow} readySwap={readySwap}
+        waitingLabel={isAI(currentPlayer)?`${currentPlayer} thinking...`:"Wait..."} bubble={myChatMsg}/>
 
       {showRules&&<RulesModal onClose={()=>setShowRules(false)} limit={scoreLimit} penalty={penaltyPoints}/>}
       {showHistory&&<HistoryModal onClose={()=>setShowHistory(false)} history={history} allPlayers={allPlayers} scores={scores} scoreLimit={scoreLimit}/>}
@@ -334,6 +251,6 @@ export function AIGameScreen({players,scoreLimit,penaltyPoints,onQuit,difficulty
         chatLog={chatLog}
         myName="You"
       />
-    </div>
+    </GameShell>
   );
 }
