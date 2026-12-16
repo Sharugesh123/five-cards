@@ -1,0 +1,95 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "system": {
+      "public": { ".read": true }
+    },
+
+    "users": {
+      ".indexOn": ["profile/name"],
+      "$uid": {
+        "profile": { ".read": "auth != null" },
+        "private": { ".read": "auth != null && auth.uid === $uid" },
+        "history": { ".read": "auth != null && auth.uid === $uid", ".indexOn": ["at"] },
+        "notifications": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$nid": {
+            "read": {
+              ".write": "auth != null && auth.uid === $uid",
+              ".validate": "newData.val() === true"
+            }
+          }
+        },
+        "settings": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren()",
+          "sfx":      { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+          "music":    { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+          "haptics":  { ".validate": "newData.isBoolean()" },
+          "reducedMotion": { ".validate": "newData.isBoolean()" },
+          "voice":    { ".validate": "newData.isBoolean()" },
+          "muteReactions": { ".validate": "newData.isBoolean()" },
+          "$other":   { ".validate": false }
+        }
+      }
+    },
+
+    "leaderboard": {
+      ".read": "auth != null",
+      ".indexOn": ["rating"]
+    },
+
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null && data.child('members').child(auth.uid).exists()"
+      }
+    },
+
+    "matches": {
+      "$matchId": {
+        "meta": {
+          ".read": "auth != null && data.child('players').child(auth.uid).exists()"
+        },
+        "pub": {
+          ".read": "auth != null && root.child('matches').child($matchId).child('meta/players').child(auth.uid).exists()"
+        },
+        "hands": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid && root.child('matches').child($matchId).child('meta/players').child(auth.uid).exists()"
+          }
+        },
+        "reactions": {
+          ".read": "auth != null && root.child('matches').child($matchId).child('meta/players').child(auth.uid).exists()"
+        },
+        "presence": {
+          ".read": "auth != null && root.child('matches').child($matchId).child('meta/players').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('matches').child($matchId).child('meta/players').child(auth.uid).exists()",
+            ".validate": "newData.isBoolean() || newData.isNumber()"
+          }
+        },
+        "voice": {
+          "$to": {
+            "$from": {
+              ".read": "auth != null && auth.uid === $to && root.child('matches').child($matchId).child('meta/players').child(auth.uid).exists()",
+              ".write": "auth != null && auth.uid === $from && root.child('matches').child($matchId).child('meta/players').child(auth.uid).exists() && root.child('matches').child($matchId).child('meta/players').child($to).exists()",
+              ".validate": "newData.isString() && newData.val().length < 10000"
+            }
+          }
+        },
+        "secret": { ".read": false, ".write": false }
+      }
+    },
+
+    "roomCodes":   { ".read": false, ".write": false },
+    "matchmaking": { ".read": false, ".write": false },
+    "activeMatches": { ".read": false, ".write": false },
+    "rateLimits":  { ".read": false, ".write": false },
+    "reports":     { ".read": false, ".write": false },
+    "support":     { ".read": false, ".write": false },
+    "auditLogs":   { ".read": false, ".write": false }
+  }
+}

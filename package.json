@@ -1,42 +1,14 @@
 {
-  "name": "five-cards",
-  "version": "0.1.0",
+  "name": "five-cards-2",
+  "version": "2.0.0",
   "private": true,
-  "dependencies": {
-    "@fontsource/inter": "^5.3.1",
-    "@fontsource/jetbrains-mono": "^5.3.1",
-    "@fontsource/playfair-display": "^5.3.1",
-    "@testing-library/dom": "^10.4.1",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^13.5.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-scripts": "5.0.1",
-    "web-vitals": "^2.1.4"
-  },
+  "description": "Five Cards 2.0 — server-authoritative multiplayer card game (React + Firebase + Vercel)",
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+    "test": "npm test --prefix functions && npm test --prefix web && node scripts/check-catalog.mjs",
+    "build": "npm run build --prefix web",
+    "bench": "node scripts/bench-engine.mjs",
+    "emulators": "firebase emulators:start --project dev",
+    "deploy:dev": "firebase deploy --only functions,database --project dev",
+    "deploy:prod": "firebase deploy --only functions,database --project prod"
   }
 }

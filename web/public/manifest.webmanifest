@@ -1,0 +1,15 @@
+{
+  "short_name": "Five Cards",
+  "name": "Five Cards 2.0 — Swap · Claim · Survive",
+  "description": "Online multiplayer card game. Play friends, ranked matches or computer opponents.",
+  "icons": [
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable" }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#0B4531",
+  "background_color": "#062A1E",
+  "categories": ["games", "entertainment"]
+}

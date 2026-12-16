@@ -1,0 +1,3 @@
+{
+  "projects": { "default": "fivecards-dev", "dev": "fivecards-dev", "prod": "fivecards-prod" }
+}
