@@ -1,36 +1,66 @@
-# Five Cards 2.0
+# 5 Cards — Swap · Claim · Survive
 
-Server-authoritative online multiplayer version of the Five Cards game (Swap · Claim · Survive).
-React (Vite) frontend on **Vercel**, **Firebase** Auth + Realtime Database + Cloud Functions, **GitHub** CI.
+A multiplayer card game you can play against AI or online with friends. Installable as a phone app (PWA).
 
-```
-functions/   Trusted backend (Node 20, Cloud Functions v2)
-  src/engine/     Pure game engine: shuffle (crypto RNG), deal, move validation, scoring, bots   ← the anti-cheat core
-  src/services/   users, matches, rooms+matchmaking, admin, sweeper (all storage via an injected port)
-  src/lib/        validation (zod), rate limiting, store port (Admin SDK adapter + in-memory test double)
-  src/handlers/   callable wrapper: App Check, auth, maintenance, version gate, suspension, rate limit, error mapping
-  test/           58 tests (engine, services, rules lint)
-web/         React app (lobby, table, shop, leaderboard, admin, tutorial, legal…)
-database.rules.json   Deny-by-default RTDB rules
-rules-tests/  Emulator tests for the rules (run in CI)
-scripts/      grant-role, backup, bench-engine, load-test, check-catalog
-docs/         ARCHITECTURE · SECURITY · DEPLOYMENT · OPERATIONS · TESTING · LAUNCH_CHECKLIST
-```
+## Run it
 
-## Quick start (local, emulators)
 ```bash
-npm i -g firebase-tools
-npm ci --prefix functions && npm ci --prefix web
-cp .firebaserc.example .firebaserc                 # put your project ids in
-cp web/.env.example web/.env.local                 # VITE_USE_EMULATORS=true for local
-npm run emulators                                  # auth, functions, database
-npm run dev --prefix web
-npm test                                           # engine + services + web + catalog
+npm install
+npm start        # http://localhost:3000
+npm test         # unit tests + smoke test
+npm run build    # production build
 ```
-Full deployment: `docs/DEPLOYMENT.md`. **Read `docs/LAUNCH_CHECKLIST.md` before going public.**
 
-## Rules preserved from 1.x
-5 cards each; take from Stock or Discard, drop one card (or several of the same rank), swap; one wild rank per
-round worth 0; A=1, 2–9 face, 10/J/Q/K=10; SHOW wins on lowest total (ties to caller) → caller 0, others add totals,
-wrong SHOW → penalty; elimination at the score limit; last player standing wins; 20 s turn timer (turn skipped).
-Additions for online play: 3 consecutive timeouts forfeit; server-driven bots; ranked/private/practice modes.
+## Project structure
+
+```
+src/
+  App.js                    app root: picks which screen to show
+  fonts.js                  bundled fonts (Playfair Display, Inter, JetBrains Mono)
+  theme.js                  design tokens (T) and global CSS + animations
+  game/
+    constants.js            suits, ranks, points, AI names
+    deck.js                 makeDeck, shuffle, scoring helpers (+ tests)
+  services/
+    firebase.js             online-room database helpers (REST + polling)
+  audio/
+    recipes.js              all sounds as pure "recipes" (+ tests); also the ambient music
+    sfx.js                  player: AudioContext, mute, music scheduler
+  utils/
+    device.js               vibration helper
+  components/
+    ui.js                   Card, CardBack, FanCards, Btn, Panel, ScoreChip, TimerRing, ...
+    table.js                shared game table: header, opponent seats, playmat, hand tray
+    chat.js                 in-game chat panel and bubbles
+    modals.js               Rules and History modals
+    banners.js              Eliminated and Game Over banners
+    RoundResult.js          TurnGate and round result screen
+  screens/
+    SplashScreen.js
+    HomeScreen.js
+    FriendsLobby.js
+    OnlineGameScreen.js     online multiplayer game
+    AIGameScreen.js         single player vs AI
+```
+
+## Design
+
+"Royal Felt": a card-room look. Emerald felt table with a vignette, gold accents, cream card stock
+with real pip layouts, crimson card backs with a gold lattice. All colours and fonts live in
+`src/theme.js` (`T`); change them there to re-skin the whole game.
+
+## Sound
+
+There are no audio files. Every sound is synthesised with the Web Audio API in `src/audio/recipes.js`:
+felt slide, table tap, riffle shuffle, deal, chimes, and a slow ambient pad. Each recipe takes
+`(ctx, bus, t, random)`, so it can be rendered offline and tested. To add a sound, add a recipe
+to `RECIPES`; it becomes available as `SFX.<name>()` automatically.
+
+## Game rules (short)
+
+- Goal: have the lowest hand total when someone calls SHOW. Reach the score limit and you are eliminated. Last player wins.
+- Points: A = 1, 2–9 = face value, 10/J/Q/K = 10.
+- Wild: one rank is revealed each round; all cards of that rank count 0 (marked with a gold star).
+- Turn: take from Stock or Discard, drop a card (or several of the same rank), swap.
+- SHOW: correct = 0 points for you and everyone else adds their hand total; wrong = penalty points for you.
+- Timer: 20 seconds per turn; if it runs out your turn is skipped.
