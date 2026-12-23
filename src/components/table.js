@@ -12,7 +12,7 @@ import { handTotal } from "../game/deck";
 export function GameShell({ children }) {
   useEffect(() => { SFX.dealRound(); }, []);
   return (
-    <div style={{ minHeight: "100vh", maxWidth: 480, margin: "0 auto", fontFamily: T.font, color: T.ink, display: "flex", flexDirection: "column", position: "relative" }}>
+    <div className="table" style={{ minHeight: "100vh", maxWidth: 480, margin: "0 auto", fontFamily: T.font, color: T.ink, display: "flex", flexDirection: "column", position: "relative" }}>
       {children}
     </div>
   );
@@ -106,7 +106,7 @@ function StockStack({ count, children }) {
 // ── The playmat: wild card, stock, discard, progress, status message ───────────
 export function TableCenter({ wildCard, stockCount, stockTop, pileTop, isMyTurn, drawFrom, onStock, onPile, sourceBadge = "✓ Source", steps, msg }) {
   return (
-    <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 14px", minHeight: 250 }}>
+    <div className="mat" style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 14px", minHeight: 250 }}>
       <div style={{ width: "100%", maxWidth: 360, borderRadius: 30, padding: "14px 14px 12px", position: "relative",
         background: "radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.08),rgba(0,0,0,.24))",
         border: "1px solid rgba(227,180,79,.28)", boxShadow: "inset 0 2px 14px rgba(0,0,0,.35),0 0 0 6px rgba(0,0,0,.12)",
@@ -162,7 +162,7 @@ export function HandDock({ myHand, wildCard, isMyTurn, dropIdxs, onToggle, onSwa
   useEffect(() => { const id = setTimeout(() => { base.current = 0; }, 1600); return () => clearTimeout(id); }, []);
   const total = handTotal(myHand, wildCard);
   return (
-    <div style={{ position: "relative", background: "linear-gradient(180deg,rgba(3,22,16,.55),rgba(3,22,16,.92))", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderTop: `1px solid ${T.border}`, padding: "12px 12px 18px", marginTop: "auto" }}>
+    <div className="dock" style={{ position: "relative", background: "linear-gradient(180deg,rgba(3,22,16,.55),rgba(3,22,16,.92))", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderTop: `1px solid ${T.border}`, padding: "12px 12px 18px", marginTop: "auto" }}>
       {bubble && (
         <div style={{ position: "absolute", bottom: "100%", right: 12, marginBottom: 6, zIndex: 20 }}>
           <ChatBubble msg={bubble.text} isMe={true} dying={bubble.dying} />

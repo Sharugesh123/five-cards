@@ -16,10 +16,14 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "start": "react-scripts start",
+    "start": "npm run build && node server.cjs",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "serve": "node server.cjs",
+    "dev": "react-scripts start",
+    "postbuild": "node stamp.cjs",
+    "verify": "node --test verify.cjs rooms.test.cjs"
   },
   "eslintConfig": {
     "extends": [

@@ -1,66 +1,49 @@
-# 5 Cards — Swap · Claim · Survive
+# 5 Cards · The Card Club
 
-A multiplayer card game you can play against AI or online with friends. Installable as a phone app (PWA).
+## Play locally
 
-## Run it
+Use Node.js 24. The production build is included and the server uses only built-in Node modules. Extract the full ZIP before launching.
 
-```bash
-npm install
-npm start        # http://localhost:3000
-npm test         # unit tests + smoke test
-npm run build    # production build
+On Windows, double-click Play-Windows.cmd. On macOS, Linux or Windows you can also open a terminal in this folder and run
+
+```sh
+node server.cjs
 ```
 
-## Project structure
+Open http://localhost:3000 in the browser. Use that exact address for account access. Keep the terminal open. Stop with Ctrl+C. Opening the HTML file directly will fail.
 
-```
-src/
-  App.js                    app root: picks which screen to show
-  fonts.js                  bundled fonts (Playfair Display, Inter, JetBrains Mono)
-  theme.js                  design tokens (T) and global CSS + animations
-  game/
-    constants.js            suits, ranks, points, AI names
-    deck.js                 makeDeck, shuffle, scoring helpers (+ tests)
-  services/
-    firebase.js             online-room database helpers (REST + polling)
-  audio/
-    recipes.js              all sounds as pure "recipes" (+ tests); also the ambient music
-    sfx.js                  player: AudioContext, mute, music scheduler
-  utils/
-    device.js               vibration helper
-  components/
-    ui.js                   Card, CardBack, FanCards, Btn, Panel, ScoreChip, TimerRing, ...
-    table.js                shared game table: header, opponent seats, playmat, hand tray
-    chat.js                 in-game chat panel and bubbles
-    modals.js               Rules and History modals
-    banners.js              Eliminated and Game Over banners
-    RoundResult.js          TurnGate and round result screen
-  screens/
-    SplashScreen.js
-    HomeScreen.js
-    FriendsLobby.js
-    OnlineGameScreen.js     online multiplayer game
-    AIGameScreen.js         single player vs AI
+## At the table
+
+- Click the profile badge for a device nickname or account settings. Online names are fixed. Choose a unique password of 12–128 characters. There is no password recovery.
+- Choose Play offline for 2–6 seats. Tactical bots consider visible hand sizes and matching discards. Pick a draw source, select one or more cards of the same rank, then Swap. Call Show on your turn when you think you have the lowest score. A tied low counts. Each round's wild rank scores zero. Wrong shows charge the chosen penalty. The last remaining player wins.
+- Wait for Offline ready before disconnecting. Use the same browser and address. One unfinished offline match and local statistics are shared by that browser profile. Clearing site data removes them. Offline scores are kept separate from account results.
+- Music starts on interaction where the browser allows it. The music button selects Velvet Hour or Neon Run, two original 40-second instrumental loops, and controls volume. Music off keeps the card effects. Mute all silences both.
+- For a local multiplayer test, use separate browser profiles or a normal and private window. Register different accounts. Choose Play with friends, create a room, then share the ten-character code privately. Join with the second account and let the host start. Use the same account and code to reconnect. Exiting a running table leaves the seat reserved. Missed turns skip after 20 seconds. Any seat can advance after Show, or the round advances automatically.
+
+## Development and checks
+
+```sh
+npm ci
+npm run build
+npm run verify
+npm test -- --watchAll=false --runInBand
+npm run serve
 ```
 
-## Design
+The included build matches the source. Rebuild after changing the client. npm start builds and launches the complete game. npm run dev runs only the React development UI. The server integration test uses loopback port 39281 and a temporary in-memory database.
 
-"Royal Felt": a card-room look. Emerald felt table with a vignette, gold accents, cream card stock
-with real pip layouts, crimson card backs with a gold lattice. All colours and fonts live in
-`src/theme.js` (`T`); change them there to re-skin the whole game.
+## Hosting with friends over the internet
 
-## Sound
+Use one long-running Node 24 process behind an HTTPS reverse proxy, with persistent disk. A static upload of build alone only supports local play. Serve the game and /api under the same origin at the site root. The original Firebase database is no longer contacted. Its live rules and data were not changed. Review and restrict that database separately before retiring the original site.
 
-There are no audio files. Every sound is synthesised with the Web Audio API in `src/audio/recipes.js`:
-felt slide, table tap, riffle shuffle, deal, chimes, and a slow ambient pad. Each recipe takes
-`(ctx, bus, t, random)`, so it can be rendered offline and tested. To add a sound, add a recipe
-to `RECIPES`; it becomes available as `SFX.<name>()` automatically.
+Set ORIGIN to the exact public HTTPS origin without a trailing slash, PORT to the internal listening port, and DB_PATH to a writable persistent SQLite file outside build. For example, with a domain and directory you control, run
 
-## Game rules (short)
+```sh
+ORIGIN=https://cards.example.com PORT=3000 DB_PATH=/data/players.sqlite node server.cjs
+```
 
-- Goal: have the lowest hand total when someone calls SHOW. Reach the score limit and you are eliminated. Last player wins.
-- Points: A = 1, 2–9 = face value, 10/J/Q/K = 10.
-- Wild: one rank is revealed each round; all cards of that rank count 0 (marked with a gold star).
-- Turn: take from Stock or Discard, drop a card (or several of the same rank), swap.
-- SHOW: correct = 0 points for you and everyone else adds their hand total; wrong = penalty points for you.
-- Timer: 20 seconds per turn; if it runs out your turn is skipped.
+Expose only the HTTPS proxy. Preserve the Origin header and disable API caching. Use edge rate limits for registration and login. Requests proxied through one IP share the process limits. Back up the database and keep it out of Git. Do not publish the source folder as static content. Use the supplied Node server.
+
+Profiles and online records persist in SQLite. The server uses salted scrypt password hashes, expiring HttpOnly SameSite cookies, secure cookies in HTTPS mode, origin checks, bounded chat and request limits. It validates moves, controls dealing and reveals opponents' cards only after Show. A room code is an invitation, so share it only with intended players.
+
+Rooms, chat and login sessions are in memory. Restarting clears them. Rooms expire after 30 minutes without requests or four hours total. A disconnected player is skipped and stays in the match. This version is designed for private games. Before a public launch, review dependencies, add account recovery and moderation, and load-test the server. No independent security audit or public deployment has been performed.

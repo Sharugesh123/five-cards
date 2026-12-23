@@ -1,30 +1,61 @@
-// 5 Cards service worker: network-first, with a cached copy as the offline fallback.
-// Every same-origin file the app loads (JS, CSS, fonts, icons) is stored as it is fetched,
-// so after one online visit the game opens offline (AI mode). Online rooms still need a connection.
-const CACHE = "five-cards-v2";
-
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.add("/")).catch(() => {}));
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-  ));
-  self.clients.claim();
-});
-
-self.addEventListener("fetch", e => {
-  const req = e.request;
-  if (req.method !== "GET") return;
-  if (new URL(req.url).origin !== self.location.origin) return; // never touch Firebase/other origins
+const CACHE = "five-cards-" + "BUILD_ID";
+self.addEventListener("install", (e) =>
+  e.waitUntil(
+    (async () => {
+      const manifest = await (
+        await fetch("/asset-manifest.json", { cache: "no-store" })
+      ).json();
+      const cache = await caches.open(CACHE);
+      await cache.addAll([
+        ...new Set([
+          "/",
+          "/manifest.json",
+          "/icon-192.png",
+          "/icon-512.png",
+          "/track0.mp3",
+          "/track1.mp3",
+          ...Object.values(manifest.files).filter((x) => !x.endsWith(".map")),
+        ]),
+      ]);
+    })(),
+  ),
+);
+self.addEventListener("activate", (e) =>
+  e.waitUntil(
+    (async () => {
+      for (const k of await caches.keys())
+        if (k.startsWith("five-cards-") && k !== CACHE) await caches.delete(k);
+      await self.clients.claim();
+    })(),
+  ),
+);
+self.addEventListener("fetch", (e) => {
+  const req = e.request,
+    url = new URL(req.url);
+  if (
+    req.method !== "GET" ||
+    url.origin !== location.origin ||
+    url.pathname === "/api"
+  )
+    return;
   e.respondWith(
-    fetch(req)
-      .then(res => {
-        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req).then(hit => hit || (req.mode === "navigate" ? caches.match("/") : undefined)))
+    (async () => {
+      const hit = await (await caches.open(CACHE)).match(req);
+      if (!hit) return fetch(req);
+      const m = req.headers.get("Range")?.match(/^bytes=(\d+)-(\d*)$/);
+      if (!m) return hit;
+      const data = await hit.arrayBuffer(),
+        start = +m[1],
+        end = m[2] ? Math.min(+m[2] + 1, data.byteLength) : data.byteLength;
+      return new Response(data.slice(start, end), {
+        status: 206,
+        headers: {
+          "Content-Type": hit.headers.get("Content-Type"),
+          "Content-Range":
+            "bytes " + start + "-" + (end - 1) + "/" + data.byteLength,
+          "Content-Length": end - start,
+        },
+      });
+    })(),
   );
 });

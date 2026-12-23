@@ -18,7 +18,7 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "theme_color": "#0B4531",
   "background_color": "#062A1E",
   "categories": ["games", "entertainment"]

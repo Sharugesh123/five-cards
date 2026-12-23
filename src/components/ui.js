@@ -13,7 +13,7 @@ export function Styles(){
 
 // ── Mute button ───────────────────────────────────────────────────────────────
 export function MuteBtn(){
-  const [muted,setMuted]=useState(false);
+  const [muted,setMuted]=useState(SFX.isMuted);
   return(
     <button className="btn" onClick={()=>{const m=!muted;setMuted(m);SFX.setMuted(m);if(!m)SFX.startMusic();}}
       aria-label={muted?"Unmute":"Mute"}
@@ -129,7 +129,7 @@ export const Card=memo(({card,faceDown,selected,glowGreen,small,onClick,badge,i=
   const wrap=(inner)=>(
     <div style={{position:"relative",display:"inline-block",flexShrink:0}}>
       {badge&&<div style={{position:"absolute",top:-22,left:"50%",transform:"translateX(-50%)",background:selected?"linear-gradient(180deg,#F2CC72,#D9A63C)":"linear-gradient(180deg,#6BEBB0,#2FBF7C)",color:selected?T.accentInk:"#05241A",fontSize:9,fontWeight:800,borderRadius:20,padding:"3px 9px",whiteSpace:"nowrap",zIndex:5,letterSpacing:.6,boxShadow:"0 3px 8px rgba(0,0,0,.35)",animation:"badgePop .3s both"}}>{badge}</div>}
-      <div className={cls} onClick={onClick} style={{...vars,width:W,height:H,borderRadius:Math.round(W*.15),boxShadow:shadow,userSelect:"none"}}>{inner}</div>
+      <div className={cls} role={onClick?"button":undefined} tabIndex={onClick?0:undefined} aria-label={faceDown?"Draw from stock":card.rank+card.suit} onKeyDown={e=>{if(onClick&&["Enter"," "].includes(e.key)){e.preventDefault();onClick()}}} onClick={onClick} style={{...vars,width:W,height:H,borderRadius:Math.round(W*.15),boxShadow:shadow,userSelect:"none"}}>{inner}</div>
     </div>
   );
   if(faceDown)return wrap(<CardBack w={W} h={H} style={{boxShadow:"none"}}/>);

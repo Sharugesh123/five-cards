@@ -19,15 +19,9 @@ export function TurnGate({playerName,onReady}){
 
 
 // ── Round Result ──────────────────────────────────────────────────────────────
-export function RoundResult({round,roundResult,allPlayers,scores,scoreLimit,penaltyPoints,onNext,canNext,history}){
+export function RoundResult({round,roundResult,allPlayers,scores,scoreLimit,penaltyPoints,onNext,canNext,history,remaining}){
   const [tab,setTab]=useState("result");
-  const AUTO=5;
-  const [cd,setCd]=useState(AUTO);
-  useEffect(()=>{
-    if(!canNext)return;
-    const t=setInterval(()=>setCd(p=>{if(p<=1){clearInterval(t);onNext();return 0;}return p-1;}),1000);
-    return()=>clearInterval(t);
-  },[canNext,onNext]);
+  const AUTO=12, cd=remaining;
   return(
     <div style={{minHeight:"100vh",background:T.bg,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:T.font,padding:16}}>
       <style>{BASE_CSS}</style>
@@ -122,7 +116,7 @@ export function RoundResult({round,roundResult,allPlayers,scores,scoreLimit,pena
                 </svg>
                 <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,fontWeight:900,color:T.accent,fontFamily:T.mono}}>{cd}</div>
               </div>
-              <div style={{fontSize:12,color:T.muted,fontWeight:500}}>Next round starting...</div>
+              <Btn onClick={onNext}>Next round</Btn>
             </div>
           ):<div style={{fontSize:12,color:T.muted,fontStyle:"italic",padding:"12px 0"}}>⏳ Waiting for host...</div>}
         </div>
