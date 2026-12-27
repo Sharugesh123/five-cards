@@ -296,8 +296,14 @@ module.exports = async function handler(req, res) {
       );
     }
     if (!pool) {
+      // Make remote TLS verification explicit across node-postgres versions.
+      // Leave loopback URLs unchanged for the local PostgreSQL test suite.
+      const database = new URL(url);
+      if (!["localhost", "127.0.0.1", "[::1]"].includes(database.hostname)) {
+        database.searchParams.set("sslmode", "verify-full");
+      }
       pool = new Pool({
-        connectionString: url,
+        connectionString: database.toString(),
         max: 4,
         idleTimeoutMillis: 5000,
         connectionTimeoutMillis: 8000,
