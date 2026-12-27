@@ -49,7 +49,7 @@ test(
       pass: "temporary-test-password",
       avatar: "♠",
     });
-    assert.deepEqual(await a(), { ok: true });
+    assert.deepEqual(await a(), { ok: true, build: "ssl-fix-1" });
     await assert.rejects(a("me", {}, "https://wrong.test"), /rejected/);
     assert.equal(await a("me"), null);
     await a("register", creds(alice));

@@ -319,7 +319,7 @@ module.exports = async function handler(req, res) {
     await ready;
     if (req.method === "GET") {
       await pool.query("SELECT 1");
-      return reply(200, { ok: true });
+      return reply(200, { ok: true, build: "ssl-fix-1" });
     }
     if (Math.random() < 0.005)
       await pool.query(
