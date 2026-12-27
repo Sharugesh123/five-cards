@@ -1,4 +1,6 @@
 # 5 Cards · The Card Club
+ 
+See [MOBILE.md](MOBILE.md) for touch controls, home screen installation and deployment.
 
 **Deploying on Vercel?** Start with [VERCEL-SETUP.md](VERCEL-SETUP.md). The instructions below are for the standalone Node server.
 

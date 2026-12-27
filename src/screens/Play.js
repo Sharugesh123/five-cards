@@ -12,6 +12,7 @@ import { ChatSidePanel } from "../components/chat";
 import { RulesModal, HistoryModal } from "../components/modals";
 import { RoundResult } from "../components/RoundResult";
 import { SFX } from "../audio/sfx";
+import PhoneTable, { useSmallScreen } from "./PhoneTable";
 import { view, move, tick, bot } from "../game/match";
 
 export function Play({ initial, room, act, busy, quit, me }) {
@@ -38,6 +39,19 @@ export function Play({ initial, room, act, busy, quit, me }) {
     rev,
   } = v;
   const mine = turn === me && !busy;
+  const phone = useSmallScreen();
+  const [hidden, hide] = useState(document.hidden);
+  useEffect(() => {
+    const visibility = () => hide(document.hidden);
+    document.addEventListener("visibilitychange", visibility);
+    return () => document.removeEventListener("visibilitychange", visibility);
+  }, []);
+  const paused =
+    !!initial && (hidden || ["menu", "rules", "history"].includes(dialog));
+  useEffect(() => {
+    if (!phone) P((d) => (["menu", "show"].includes(d) ? "" : d));
+  }, [phone]);
+  const freeze = useRef(null);
   const recorded = useRef(false);
   useEffect(() => {
     if (!g || winner) return;
@@ -47,6 +61,18 @@ export function Play({ initial, room, act, busy, quit, me }) {
         left: Math.max(1, g.deadline - Date.now()),
       });
     }
+    if (paused) {
+      if (freeze.current === null)
+        freeze.current = Math.max(1, g.deadline - Date.now());
+      save();
+      return;
+    }
+    if (freeze.current !== null) {
+      const deadline = Date.now() + freeze.current;
+      freeze.current = null;
+      set((old) => ({ ...old, deadline }));
+      return;
+    }
     save();
     const id = setInterval(() => {
       const next = structuredClone(g);
@@ -54,9 +80,9 @@ export function Play({ initial, room, act, busy, quit, me }) {
       set(next);
     }, 1000);
     return () => clearInterval(id);
-  }, [g, winner]);
+  }, [g, winner, paused]);
   useEffect(() => {
-    if (!initial || turn === me || roundResult || winner) return;
+    if (paused || !initial || turn === me || roundResult || winner) return;
     const id = setTimeout(
       () =>
         set((old) => {
@@ -67,12 +93,12 @@ export function Play({ initial, room, act, busy, quit, me }) {
       920,
     );
     return () => clearTimeout(id);
-  }, [initial, turn, me, rev, winner]); // eslint-disable-line
+  }, [initial, turn, me, rev, winner, paused]); // eslint-disable-line
   useEffect(() => {
     S(null);
     D([]);
     H("");
-    P("");
+    P((old) => (old === "chat" && !roundResult && !winner ? old : ""));
     if (winner) {
       if (recorded.current) return;
       recorded.current = true;
@@ -145,6 +171,30 @@ export function Play({ initial, room, act, busy, quit, me }) {
     SFX.tap();
     S(source === s ? null : s);
   };
+  if (phone)
+    return (
+      <PhoneTable
+        {...{
+          v,
+          me,
+          room,
+          busy,
+          act,
+          source,
+          choose,
+          drop,
+          toggle,
+          send,
+          ready,
+          mine,
+          hint,
+          dialog,
+          quit,
+        }}
+        panel={P}
+        mode={room ? "Online" : g.expert ? "Tactical" : "Classic"}
+      />
+    );
   const bubble = (n) => {
     const m = room?.chat.filter((x) => x.name === n).at(-1);
     return m && Date.now() - m.ts < 3500 ? m : null;

@@ -23,7 +23,7 @@ export function RoundResult({round,roundResult,allPlayers,scores,scoreLimit,pena
   const [tab,setTab]=useState("result");
   const AUTO=12, cd=remaining;
   return(
-    <div style={{minHeight:"100vh",background:T.bg,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:T.font,padding:16}}>
+    <div className="round-view" style={{minHeight:"100vh",background:T.bg,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:T.font,padding:16}}>
       <style>{BASE_CSS}</style>
       <div style={{maxWidth:480,width:"100%"}}>
         <div style={{textAlign:"center",marginBottom:14}}>
@@ -43,7 +43,7 @@ export function RoundResult({round,roundResult,allPlayers,scores,scoreLimit,pena
             <div style={{padding:"14px 16px",borderBottom:"1px solid rgba(255,255,255,.06)"}}>
               <div style={{fontSize:10,fontWeight:700,color:T.muted,letterSpacing:1,textTransform:"uppercase",marginBottom:10}}>Hands Revealed</div>
               {roundResult.results.map(r=>(
-                <div key={r.name} style={{display:"flex",alignItems:"center",flexWrap:"nowrap",gap:3,marginBottom:8}}>
+                <div className="revealed" key={r.name} style={{display:"flex",alignItems:"center",flexWrap:"nowrap",gap:3,marginBottom:8}}>
                   <span style={{fontSize:12,fontWeight:700,width:40,flexShrink:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",color:T.ink}}>{r.name}</span>
                   {r.hand.map((c,i)=><Card key={i} card={c} small/>)}
                   <span style={{fontFamily:T.mono,fontSize:11,fontWeight:700,marginLeft:3,whiteSpace:"nowrap",color:r.pts===0?T.green:r.pts<=10?T.green:T.red}}>{r.pts}pt</span>
@@ -106,7 +106,7 @@ export function RoundResult({round,roundResult,allPlayers,scores,scoreLimit,pena
             </div>
           </Panel>
         )}
-        <div style={{marginTop:16,textAlign:"center"}}>
+        <div className="next-wrap" style={{marginTop:16,textAlign:"center"}}>
           {canNext?(
             <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:8}}>
               <div style={{position:"relative",width:72,height:72}}>

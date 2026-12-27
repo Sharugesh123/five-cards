@@ -6,6 +6,7 @@ import { AI_NAMES } from "./game/constants";
 import { start } from "./game/match";
 import { Play } from "./screens/Play";
 import "./club.css";
+import "./screens/phone.css";
 
 async function api(action, data = {}) {
   const res = await fetch("/api/game", {
@@ -77,6 +78,15 @@ export default function App() {
     [expert, X] = useState(false);
   const [music, U] = useState(SFX.settings),
     [cached, H] = useState(false);
+  const [install, setInstall] = useState(null);
+  useEffect(() => {
+    const prompt = (e) => {
+      e.preventDefault();
+      setInstall(e);
+    };
+    window.addEventListener("beforeinstallprompt", prompt);
+    return () => window.removeEventListener("beforeinstallprompt", prompt);
+  }, []);
   const player = account || guest,
     saved = read("solo"),
     stats = read("stats", { wins: 0, played: 0 });
@@ -122,6 +132,7 @@ export default function App() {
   }
   function home() {
     seq.current++;
+    U(SFX.settings());
     L(null);
     R(null);
     open("");
@@ -203,6 +214,7 @@ export default function App() {
           Score limit
           <input
             type="number"
+            inputMode="numeric"
             min="1"
             max="9999"
             value={limit}
@@ -213,6 +225,7 @@ export default function App() {
           Wrong show
           <input
             type="number"
+            inputMode="numeric"
             min="1"
             max="999"
             value={penalty}
@@ -313,7 +326,18 @@ export default function App() {
         </div>
       </section>
       <footer>
-        <span>{cached ? "●　Offline ready" : "◆　Classic mode"}</span>
+        {install ? (
+          <button
+            onClick={async () => {
+              setInstall(null);
+              await install.prompt();
+            }}
+          >
+            ↓ Install game
+          </button>
+        ) : (
+          <span>{cached ? "●　Offline ready" : "◆　Classic mode"}</span>
+        )}
         <button onClick={() => open("Profile")}>
           {account ? account.wins : stats.wins} wins　 ·　{" "}
           {account ? account.played : stats.played} games　 ↗
@@ -348,6 +372,24 @@ export default function App() {
                 <p>
                   Limit {room.limit}　·　Penalty {room.penalty}
                 </p>
+                {navigator.share && (
+                  <button
+                    onClick={async () => {
+                      try {
+                        await navigator.share({
+                          title: "5 Cards",
+                          text: "Join my table with room code " + room.code,
+                          url: window.location.origin,
+                        });
+                      } catch (e) {
+                        if (e.name !== "AbortError")
+                          E("Tap the code to copy it.");
+                      }
+                    }}
+                  >
+                    Share invitation
+                  </button>
+                )}
                 {room.players.map((n, i) => (
                   <div key={n}>
                     {room.avatars[n]}　{n}
@@ -399,6 +441,9 @@ export default function App() {
                   <input
                     value={code}
                     maxLength={10}
+                    autoCapitalize="characters"
+                    autoCorrect="off"
+                    spellCheck={false}
                     placeholder="10 characters"
                     onChange={(e) => C(e.target.value.trim().toUpperCase())}
                   />
