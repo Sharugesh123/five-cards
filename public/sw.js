@@ -35,7 +35,7 @@ self.addEventListener("fetch", (e) => {
   if (
     req.method !== "GET" ||
     url.origin !== location.origin ||
-    url.pathname === "/api"
+    url.pathname.startsWith("/api")
   )
     return;
   e.respondWith(

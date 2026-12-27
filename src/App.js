@@ -8,14 +8,14 @@ import { Play } from "./screens/Play";
 import "./club.css";
 
 async function api(action, data = {}) {
-  const res = await fetch("/api", {
+  const res = await fetch("/api/game", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action, ...data }),
-    signal: AbortSignal.timeout(6500),
+    signal: AbortSignal.timeout(16000),
   });
   if (!res.headers.get("content-type")?.includes("application/json"))
-    throw Error("Online play requires the 5 Cards server.");
+    throw Error("Game API unavailable. Check the deployment of api/game.js.");
   const result = await res.json();
   if (result.error) throw Error(result.error);
   return result.data;
@@ -166,9 +166,9 @@ export default function App() {
               (e.name === "Error" ? e.message : "Check your connection."),
           );
       }
-      if (!stopped) t = setTimeout(poll, 850);
+      if (!stopped) t = setTimeout(poll, 1350);
     }
-    t = setTimeout(poll, 850);
+    t = setTimeout(poll, 1350);
     return () => {
       stopped = true;
       clearTimeout(t);

@@ -17,7 +17,7 @@ test("account sessions, room membership, private cards and result persistence", 
   function client() {
     let cookie = "";
     return async (action, args = {}, source = origin) => {
-      const res = await fetch(origin + "/api", {
+      const res = await fetch(origin + "/api/game", {
         method: "POST",
         headers: { "Content-Type": "application/json", origin: source, cookie },
         body: JSON.stringify({ action, ...args }),

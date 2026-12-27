@@ -1,5 +1,8 @@
 # 5 Cards · The Card Club
 
+**Deploying on Vercel?** Start with [VERCEL-SETUP.md](VERCEL-SETUP.md). The instructions below are for the standalone Node server.
+
+
 ## Play locally
 
 Use Node.js 24. The production build is included and the server uses only built-in Node modules. Extract the full ZIP before launching.

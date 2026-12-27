@@ -228,7 +228,7 @@ http
       "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
     );
     res.setHeader("Cache-Control", "no-cache");
-    if (req.url === "/api") {
+    if (req.url === "/api" || req.url === "/api/game") {
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("Content-Type", "application/json");
       try {
